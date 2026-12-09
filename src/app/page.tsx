@@ -1,4 +1,8 @@
+import { Navbar } from "@/components/Navbar";
+import { MemberDashboardBanner } from "@/components/MemberDashboardBanner";
 import { EventHeader } from "@/components/EventHeader";
+import { WhyJoinBento } from "@/components/WhyJoinBento";
+import { TechMarquee } from "@/components/TechMarquee";
 import { ScheduleTimeline } from "@/components/ScheduleTimeline";
 import { PortalWorkspace } from "@/components/PortalWorkspace";
 import { SpaceSceneWrapper } from "@/components/SpaceSceneWrapper";
@@ -18,9 +22,13 @@ export default function Home() {
         <div className="absolute -bottom-48 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-[#FF6B00]/15 blur-[160px]" />
       </div>
 
+      <Navbar />
+      <MemberDashboardBanner />
       <EventHeader />
 
       <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 space-y-24 px-4 py-16 sm:px-6 lg:px-8">
+        <WhyJoinBento />
+        <TechMarquee />
         <ScheduleTimeline />
         <PortalWorkspace />
       </main>

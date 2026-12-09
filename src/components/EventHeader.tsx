@@ -2,45 +2,14 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { useAuth } from "@/components/AuthProvider";
 
 export function EventHeader() {
-  const portalStatus = process.env.NEXT_PUBLIC_PORTAL_STATUS;
+  const { user, openAuthModal } = useAuth();
 
   return (
-    <header className="relative z-10 overflow-hidden border-b border-white/10">
-      {/* Top Navbar */}
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#F7931A]/40 bg-[#F7931A]/15 shadow-[0_0_20px_rgba(247,147,26,0.25)]">
-            <span className="font-mono text-sm font-bold text-[#F7931A]">
-              BC
-            </span>
-          </div>
-          <div className="leading-tight">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-              Blockchain Club
-            </p>
-            <p className="text-[11px] font-medium tracking-wider text-[#FF9F1C]">
-              VIT BHOPAL
-            </p>
-          </div>
-        </div>
-
-        {/* Dynamic Environment Status Badge */}
-        <div
-          data-testid="portal-status-badge"
-          className="inline-flex items-center gap-2.5 rounded-full border border-[#F7931A]/40 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xl shadow-[0_0_24px_rgba(247,147,26,0.2)] sm:text-sm"
-        >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F7931A] opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF9F1C]" />
-          </span>
-          <span>{portalStatus}</span>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-16 lg:px-8">
+    <section className="relative z-10 overflow-hidden border-b border-white/10">
+      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-16 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -104,6 +73,15 @@ export function EventHeader() {
                   →
                 </span>
               </a>
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("signup")}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#F7931A]/40 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-[#FF9F1C] backdrop-blur-xl transition-all duration-300 hover:border-[#F7931A] hover:bg-[#F7931A]/10"
+                >
+                  Leader Sign Up / Member Login
+                </button>
+              )}
               <a
                 href="#schedule"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xl transition-all duration-300 hover:border-[#F7931A]/50 hover:bg-white/[0.06]"
@@ -120,6 +98,6 @@ export function EventHeader() {
           />
         </div>
       </div>
-    </header>
+    </section>
   );
 }
