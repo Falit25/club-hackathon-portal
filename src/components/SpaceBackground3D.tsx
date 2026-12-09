@@ -393,7 +393,7 @@ function CameraRig() {
   return null;
 }
 
-export function SpaceBackground3D() {
+export function SpaceBackground3D({ showCoin = true }: { showCoin?: boolean }) {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -445,7 +445,7 @@ export function SpaceBackground3D() {
 
         <CameraRig />
         <Starfield isMobile={isMobile} />
-        <BlockchainCoinCore isMobile={isMobile} />
+        {showCoin && <BlockchainCoinCore isMobile={isMobile} />}
       </Canvas>
     </div>
   );

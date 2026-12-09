@@ -3,7 +3,10 @@
 import React, { useCallback, useSyncExternalStore } from "react";
 import { TeamRegistrationForm } from "@/components/TeamRegistrationForm";
 import { RegisteredTeamsDirectory } from "@/components/RegisteredTeamsDirectory";
-import type { TeamRegistration } from "@/types/team";
+import {
+  type ProblemTrack,
+  type TeamRegistration,
+} from "@/types/team";
 
 const STORAGE_KEY = "club-hackathon-portal:teams";
 const STORAGE_EVENT = "club-hackathon-portal:teams-updated";
@@ -53,7 +56,11 @@ function subscribeHydration(): () => void {
   return () => {};
 }
 
-export function PortalWorkspace() {
+export function PortalWorkspace({
+  initialTrack,
+}: {
+  initialTrack?: ProblemTrack;
+}) {
   const teams = useSyncExternalStore(
     subscribeTeams,
     getTeamsSnapshot,
@@ -82,7 +89,10 @@ export function PortalWorkspace() {
 
   return (
     <div className="space-y-16">
-      <TeamRegistrationForm onRegisterTeam={handleRegisterTeam} />
+      <TeamRegistrationForm
+        onRegisterTeam={handleRegisterTeam}
+        initialTrack={initialTrack}
+      />
       <RegisteredTeamsDirectory teams={teams} isHydrated={isHydrated} />
     </div>
   );

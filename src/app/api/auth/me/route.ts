@@ -8,6 +8,7 @@ import {
 } from "@/lib/authSession";
 
 export async function GET() {
+  const cookieStore = await cookies();
   const supabaseConfigured = isSupabaseConfigured();
   const supabase = getSupabaseAdmin();
 
@@ -20,7 +21,6 @@ export async function GET() {
     });
   }
 
-  const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
     return NextResponse.json({

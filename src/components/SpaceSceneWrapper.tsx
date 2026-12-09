@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
 const SpaceBackground3D = dynamic(
   () =>
@@ -11,5 +12,8 @@ const SpaceBackground3D = dynamic(
 );
 
 export function SpaceSceneWrapper() {
-  return <SpaceBackground3D />;
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  return <SpaceBackground3D showCoin={isHome} />;
 }

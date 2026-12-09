@@ -15,6 +15,7 @@ import {
 
 interface TeamRegistrationFormProps {
   onRegisterTeam: (team: TeamRegistration) => void;
+  initialTrack?: ProblemTrack;
 }
 
 interface FormErrors {
@@ -29,13 +30,14 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function TeamRegistrationForm({
   onRegisterTeam,
+  initialTrack,
 }: TeamRegistrationFormProps) {
   const [teamName, setTeamName] = useState("");
   const [leaderName, setLeaderName] = useState("");
   const [leaderEmail, setLeaderEmail] = useState("");
   const [teamSize, setTeamSize] = useState("2");
   const [problemTrack, setProblemTrack] = useState<ProblemTrack>(
-    PROBLEM_TRACKS[0]
+    initialTrack ?? PROBLEM_TRACKS[0]
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
