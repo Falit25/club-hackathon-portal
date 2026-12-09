@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { AuthShell } from "@/components/AuthShell";
+import { Button, INPUT_CLASSES } from "@/components/ui/Button";
 import { PROBLEM_TRACKS, type ProblemTrack } from "@/types/team";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -76,7 +77,7 @@ export default function SignupPage() {
     }
 
     if (leaderMode && !teamName.trim()) {
-      setErrorMsg("Please enter a team name for your squad.");
+      setErrorMsg("Please enter a team name.");
       return;
     }
 
@@ -117,37 +118,40 @@ export default function SignupPage() {
 
   return (
     <AuthShell>
-      <div className="w-full overflow-hidden rounded-2xl border border-white/15 bg-[#09090d]/95 shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
-        <div className="border-b border-white/10 bg-white/[0.02] px-6 py-5">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9F1C]">
-            Blockchain Club Portal
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">
-            Create Builder Account
+      <div className="w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/90 backdrop-blur-md">
+        <div className="border-b border-white/[0.08] px-6 py-5">
+          <h1 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-3xl">
+            Create Account
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Sign up as a builder or Team Leader and pre-register up to 5
-            teammates.
+          <p className="mt-1 text-sm text-zinc-400">
+            Register as a builder or team leader.
           </p>
         </div>
 
         <div className="p-6">
           {!supabaseConfigured && (
-            <div className="mb-5 rounded-xl border border-[#F7931A]/40 bg-[#F7931A]/10 p-3.5 text-xs leading-relaxed text-[#FF9F1C]">
-              <strong>Supabase not configured yet:</strong> Add{" "}
-              <code className="font-mono text-white">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-              <code className="font-mono text-white">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
-              and{" "}
-              <code className="font-mono text-white">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-              to <code className="font-mono text-white">.env.local</code> and run{" "}
-              <code className="font-mono text-white">supabase/schema.sql</code>.
+            <div className="mb-5 rounded-lg border border-[#F7931A]/30 bg-[#F7931A]/10 p-3.5 text-xs leading-relaxed text-[#FF9F1C]">
+              <strong>Supabase not configured:</strong> Add{" "}
+              <code className="font-mono text-white">
+                NEXT_PUBLIC_SUPABASE_URL
+              </code>
+              ,{" "}
+              <code className="font-mono text-white">
+                NEXT_PUBLIC_SUPABASE_ANON_KEY
+              </code>
+              , and{" "}
+              <code className="font-mono text-white">
+                SUPABASE_SERVICE_ROLE_KEY
+              </code>{" "}
+              to <code className="font-mono text-white">.env.local</code> and
+              run <code className="font-mono text-white">supabase/schema.sql</code>.
             </div>
           )}
 
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300"
+              className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 sm:text-sm"
             >
               {errorMsg}
             </div>
@@ -155,10 +159,10 @@ export default function SignupPage() {
 
           <form onSubmit={handleSignupSubmit} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="signup-name"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  className="block text-sm font-medium text-zinc-200"
                 >
                   Full Name
                 </label>
@@ -168,13 +172,13 @@ export default function SignupPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Aarav Sharma"
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                  className={INPUT_CLASSES}
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="signup-email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  className="block text-sm font-medium text-zinc-200"
                 >
                   Email
                 </label>
@@ -184,16 +188,16 @@ export default function SignupPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="aarav@vitbhopal.ac.in"
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                  className={INPUT_CLASSES}
                 />
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="signup-pass"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  className="block text-sm font-medium text-zinc-200"
                 >
                   Password
                 </label>
@@ -202,14 +206,14 @@ export default function SignupPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min 6 chars"
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                  placeholder="Minimum 6 characters"
+                  className={INPUT_CLASSES}
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label
                   htmlFor="signup-confirm"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  className="block text-sm font-medium text-zinc-200"
                 >
                   Confirm Password
                 </label>
@@ -218,20 +222,20 @@ export default function SignupPage() {
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
-                  className="w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                  placeholder="Re-enter password"
+                  className={INPUT_CLASSES}
                 />
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
               <label className="flex cursor-pointer items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-medium text-white">
                     Team Leader Mode
                   </p>
-                  <p className="text-xs text-slate-400">
-                    Create your squad &amp; pre-register up to 5 teammates
+                  <p className="text-xs text-zinc-500">
+                    Create your team and pre-register up to 5 members.
                   </p>
                 </div>
                 <input
@@ -243,12 +247,12 @@ export default function SignupPage() {
               </label>
 
               {leaderMode && (
-                <div className="space-y-3 border-t border-white/10 pt-3">
+                <div className="space-y-3 border-t border-white/[0.08] pt-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="signup-team-name"
-                        className="block text-xs font-medium text-slate-300"
+                        className="block text-sm font-medium text-zinc-200"
                       >
                         Team Name
                       </label>
@@ -258,14 +262,14 @@ export default function SignupPage() {
                         value={teamName}
                         onChange={(e) => setTeamName(e.target.value)}
                         placeholder="Satoshi Builders"
-                        className="w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none"
+                        className={INPUT_CLASSES}
                       />
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="signup-track"
-                        className="block text-xs font-medium text-slate-300"
+                        className="block text-sm font-medium text-zinc-200"
                       >
                         Problem Track
                       </label>
@@ -275,10 +279,14 @@ export default function SignupPage() {
                         onChange={(e) =>
                           setProblemTrack(e.target.value as ProblemTrack)
                         }
-                        className="w-full rounded-xl border border-white/10 bg-[#09090d] px-3.5 py-2 text-sm text-white focus:border-[#F7931A] focus:outline-none"
+                        className={`${INPUT_CLASSES} bg-[#0B0B0F]`}
                       >
                         {PROBLEM_TRACKS.map((track) => (
-                          <option key={track} value={track}>
+                          <option
+                            key={track}
+                            value={track}
+                            className="bg-[#0B0B0F]"
+                          >
                             {track}
                           </option>
                         ))}
@@ -288,17 +296,19 @@ export default function SignupPage() {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-300">
+                      <span className="text-sm font-medium text-zinc-200">
                         Teammate Emails ({memberEmails.length}/5)
                       </span>
                       {memberEmails.length < 5 && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={handleAddMemberField}
-                          className="text-xs font-semibold text-[#FF9F1C] hover:underline"
+                          className="text-[#F7931A] hover:text-[#FF9F1C]"
                         >
-                          + Add Member Email
-                        </button>
+                          + Add Member
+                        </Button>
                       )}
                     </div>
 
@@ -312,16 +322,17 @@ export default function SignupPage() {
                               handleMemberChange(idx, e.target.value)
                             }
                             placeholder={`member${idx + 1}@vitbhopal.ac.in`}
-                            className="flex-1 rounded-xl border border-white/10 bg-black/60 px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none"
+                            className={INPUT_CLASSES}
                           />
                           {memberEmails.length > 1 && (
-                            <button
+                            <Button
                               type="button"
+                              variant="secondary"
+                              size="sm"
                               onClick={() => handleRemoveMemberField(idx)}
-                              className="rounded-lg border border-white/10 px-2.5 py-2 text-xs text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
                             >
                               Remove
-                            </button>
+                            </Button>
                           )}
                         </div>
                       ))}
@@ -331,22 +342,24 @@ export default function SignupPage() {
               )}
             </div>
 
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="md"
               disabled={submitting}
-              className="amber-glow-button w-full rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] py-3 text-sm font-bold text-[#040406] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+              className="w-full"
             >
-              {submitting ? "Creating Account..." : "Sign Up & Launch →"}
-            </button>
+              {submitting ? "Creating Account..." : "Sign Up"}
+            </Button>
           </form>
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-center text-xs text-slate-400">
+          <div className="mt-6 border-t border-white/[0.08] pt-4 text-center text-xs text-zinc-500 sm:text-sm">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-[#FF9F1C] hover:underline"
+              className="font-medium text-[#F7931A] hover:underline"
             >
-              Sign in here
+              Sign in
             </Link>
           </div>
         </div>

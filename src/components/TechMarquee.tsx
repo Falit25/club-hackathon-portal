@@ -18,8 +18,8 @@ export function TechMarquee() {
   return (
     <section
       id="tracks"
-      aria-label="Hackathon Themes"
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] py-5 backdrop-blur-xl"
+      aria-label="Hackathon Tracks"
+      className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 py-4 backdrop-blur-md"
     >
       <div
         aria-hidden="true"
@@ -35,16 +35,14 @@ export function TechMarquee() {
         transition={{
           repeat: Infinity,
           ease: "linear",
-          duration: 22,
+          duration: 24,
         }}
         className="flex w-max items-center gap-8 whitespace-nowrap px-4"
       >
         {repeated.map((theme, idx) => (
           <div key={`${theme}-${idx}`} className="flex items-center gap-8">
-            <span className="text-sm font-bold uppercase tracking-[0.22em] text-slate-200 sm:text-base">
-              {theme}
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#F7931A] shadow-[0_0_10px_#F7931A]" />
+            <span className="text-sm font-medium text-zinc-300">{theme}</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F7931A]" />
           </div>
         ))}
       </motion.div>

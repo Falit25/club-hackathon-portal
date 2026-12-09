@@ -3,71 +3,64 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
+import { Button, buttonVariants } from "@/components/ui/Button";
 
 export function Navbar() {
   const portalStatus = process.env.NEXT_PUBLIC_PORTAL_STATUS;
   const { user, loading, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#040406]/75 backdrop-blur-2xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#040406]/80 backdrop-blur-md">
       <nav
         aria-label="Primary Navigation"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
       >
-        {/* Brand */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#F7931A]/40 bg-[#F7931A]/15 shadow-[0_0_20px_rgba(247,147,26,0.25)]">
-            <span className="font-mono text-sm font-bold text-[#F7931A]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F7931A]/40 bg-[#F7931A]/15">
+            <span className="font-mono text-xs font-semibold text-[#F7931A]">
               BC
             </span>
           </div>
-          <div className="hidden leading-tight sm:block">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white">
-              Blockchain Club
-            </p>
-            <p className="text-[10px] font-semibold tracking-wider text-[#FF9F1C]">
-              VIT BHOPAL
-            </p>
-          </div>
+          <span className="hidden text-sm font-semibold tracking-[-0.01em] text-white sm:inline">
+            Blockchain Club
+          </span>
         </Link>
 
-        {/* Quick Nav Links */}
-        <div className="hidden items-center gap-6 text-xs font-semibold uppercase tracking-wider text-slate-300 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           <a
             href="#why-join"
-            className="transition-colors hover:text-[#FF9F1C]"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             Why Join
           </a>
           <a
             href="#tracks"
-            className="transition-colors hover:text-[#FF9F1C]"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             Tracks
           </a>
           <a
             href="#schedule"
-            className="transition-colors hover:text-[#FF9F1C]"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             Schedule
           </a>
           <a
             href="#register"
-            className="transition-colors hover:text-[#FF9F1C]"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             Register
           </a>
         </div>
 
-        {/* Right Actions: Live Status Pill + Auth */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div
             data-testid="portal-status-badge"
-            className="inline-flex items-center gap-2 rounded-full border border-[#F7931A]/40 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-white shadow-[0_0_18px_rgba(247,147,26,0.18)] sm:px-3.5 sm:text-xs"
+            className="inline-flex items-center gap-2 rounded-full border border-[#F7931A]/30 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F7931A] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF9F1C]" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7931A]" />
             </span>
             <span className="max-w-[130px] truncate sm:max-w-none">
               {portalStatus}
@@ -76,33 +69,29 @@ export function Navbar() {
 
           {!loading && user ? (
             <div className="flex items-center gap-2">
-              <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs sm:inline-flex">
-                <span className="font-semibold text-white">
+              <div className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs sm:inline-flex">
+                <span className="font-medium text-zinc-100">
                   {user.fullName || user.email}
                 </span>
-                <span className="rounded-full border border-[#F7931A]/40 bg-[#F7931A]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#FF9F1C]">
+                <span className="font-mono text-xs text-[#F7931A]">
                   {user.role}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={logout}
-                className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/50 hover:text-rose-200"
-              >
+              <Button variant="secondary" size="sm" onClick={logout}>
                 Logout
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#F7931A]/50 hover:text-white"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
                 Login
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] px-3.5 py-1.5 text-xs font-bold text-[#040406] shadow-[0_0_16px_rgba(247,147,26,0.35)] transition-transform hover:-translate-y-0.5"
+                className={buttonVariants({ variant: "primary", size: "sm" })}
               >
                 Sign Up
               </Link>

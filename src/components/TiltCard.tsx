@@ -15,13 +15,13 @@ export function TiltCard({ children, className = "" }: TiltCardProps) {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), {
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4, -4]), {
     stiffness: 260,
-    damping: 22,
+    damping: 24,
   });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-4, 4]), {
     stiffness: 260,
-    damping: 22,
+    damping: 24,
   });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -53,15 +53,14 @@ export function TiltCard({ children, className = "" }: TiltCardProps) {
           rotateY,
           transformStyle: "preserve-3d",
         }}
-        className={`group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl transition-colors duration-300 hover:border-[#F7931A]/50 ${className}`}
+        className={`group relative h-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 backdrop-blur-md transition-colors duration-200 hover:border-white/20 ${className}`}
       >
-        {/* Moving orange spotlight border glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
+          className="pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-200"
           style={{
             opacity: spotlight.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, rgba(247, 147, 26, 0.16), transparent 65%)`,
+            background: `radial-gradient(320px circle at ${spotlight.x}% ${spotlight.y}%, rgba(247, 147, 26, 0.1), transparent 65%)`,
           }}
         />
         <div className="relative z-10 h-full">{children}</div>

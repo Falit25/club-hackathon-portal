@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
 import { AuthShell } from "@/components/AuthShell";
+import { Button, INPUT_CLASSES } from "@/components/ui/Button";
 
 type LoginStep = "email" | "password" | "setup-password";
 
@@ -155,35 +156,40 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <div className="w-full overflow-hidden rounded-2xl border border-white/15 bg-[#09090d]/95 shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
-        <div className="border-b border-white/10 bg-white/[0.02] px-6 py-5">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9F1C]">
-            Blockchain Club Portal
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-white">Builder Sign In</h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Enter your email to sign in or activate your pre-registered teammate
-            account.
+      <div className="w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/90 backdrop-blur-md">
+        <div className="border-b border-white/[0.08] px-6 py-5">
+          <h1 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-3xl">
+            Sign In
+          </h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            Sign in or activate your teammate account.
           </p>
         </div>
 
         <div className="p-6">
           {!supabaseConfigured && (
-            <div className="mb-5 rounded-xl border border-[#F7931A]/40 bg-[#F7931A]/10 p-3.5 text-xs leading-relaxed text-[#FF9F1C]">
-              <strong>Supabase not configured yet:</strong> Add{" "}
-              <code className="font-mono text-white">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-              <code className="font-mono text-white">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
-              and{" "}
-              <code className="font-mono text-white">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-              to <code className="font-mono text-white">.env.local</code> and run{" "}
-              <code className="font-mono text-white">supabase/schema.sql</code>.
+            <div className="mb-5 rounded-lg border border-[#F7931A]/30 bg-[#F7931A]/10 p-3.5 text-xs leading-relaxed text-[#FF9F1C]">
+              <strong>Supabase not configured:</strong> Add{" "}
+              <code className="font-mono text-white">
+                NEXT_PUBLIC_SUPABASE_URL
+              </code>
+              ,{" "}
+              <code className="font-mono text-white">
+                NEXT_PUBLIC_SUPABASE_ANON_KEY
+              </code>
+              , and{" "}
+              <code className="font-mono text-white">
+                SUPABASE_SERVICE_ROLE_KEY
+              </code>{" "}
+              to <code className="font-mono text-white">.env.local</code> and
+              run <code className="font-mono text-white">supabase/schema.sql</code>.
             </div>
           )}
 
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300"
+              className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 sm:text-sm"
             >
               {errorMsg}
             </div>
@@ -192,19 +198,19 @@ export default function LoginPage() {
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
-              initial={{ opacity: 0, x: -12 }}
+              initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 12 }}
-              transition={{ duration: 0.22 }}
+              exit={{ opacity: 0, x: 10 }}
+              transition={{ duration: 0.2 }}
             >
               {step === "email" && (
                 <form onSubmit={handleCheckEmail} className="space-y-4">
                   <div className="space-y-1.5">
                     <label
                       htmlFor="login-email"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-sm font-medium text-zinc-200"
                     >
-                      Email Address
+                      Email
                     </label>
                     <input
                       id="login-email"
@@ -212,23 +218,25 @@ export default function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@vitbhopal.ac.in"
-                      className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                      className={INPUT_CLASSES}
                     />
                   </div>
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="md"
                     disabled={submitting}
-                    className="amber-glow-button w-full rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] py-3 text-sm font-bold text-[#040406] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                    className="w-full"
                   >
-                    {submitting ? "Checking..." : "Continue →"}
-                  </button>
+                    {submitting ? "Checking..." : "Continue"}
+                  </Button>
                 </form>
               )}
 
               {step === "password" && (
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs">
-                    <span className="truncate font-mono text-slate-300">
+                  <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs sm:text-sm">
+                    <span className="truncate font-mono text-zinc-300">
                       {email.trim().toLowerCase()}
                     </span>
                     <button
@@ -238,7 +246,7 @@ export default function LoginPage() {
                         setPassword("");
                         setErrorMsg(null);
                       }}
-                      className="font-semibold text-[#FF9F1C] hover:underline"
+                      className="font-medium text-[#F7931A] hover:underline"
                     >
                       Change
                     </button>
@@ -247,7 +255,7 @@ export default function LoginPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="login-password"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-sm font-medium text-zinc-200"
                     >
                       Password
                     </label>
@@ -257,38 +265,40 @@ export default function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                      className={INPUT_CLASSES}
                     />
                   </div>
 
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="md"
                     disabled={submitting}
-                    className="amber-glow-button w-full rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] py-3 text-sm font-bold text-[#040406] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                    className="w-full"
                   >
-                    {submitting ? "Signing In..." : "Sign In →"}
-                  </button>
+                    {submitting ? "Signing In..." : "Sign In"}
+                  </Button>
                 </form>
               )}
 
               {step === "setup-password" && (
                 <form onSubmit={handleSetupPasswordSubmit} className="space-y-4">
-                  <div className="rounded-xl border border-[#F7931A]/40 bg-[#F7931A]/10 p-3.5">
-                    <p className="text-sm font-bold text-[#FF9F1C]">
-                      Welcome, Teammate! Set Up Your Password
+                  <div className="rounded-lg border border-[#F7931A]/30 bg-[#F7931A]/10 p-3.5">
+                    <p className="text-sm font-medium text-[#FF9F1C]">
+                      Set Up Your Password
                     </p>
-                    <p className="mt-1 text-xs text-slate-300">
+                    <p className="mt-1 text-xs text-zinc-300 sm:text-sm">
                       Your team leader pre-registered your email
                       {checkedTeamName ? (
                         <>
                           {" "}
                           for{" "}
-                          <span className="font-semibold text-white">
+                          <span className="font-medium text-white">
                             {checkedTeamName}
                           </span>
                         </>
                       ) : null}
-                      . Create a password to activate your account.
+                      .
                     </p>
                   </div>
 
@@ -296,7 +306,7 @@ export default function LoginPage() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="setup-name"
-                        className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                        className="block text-sm font-medium text-zinc-200"
                       >
                         Full Name
                       </label>
@@ -305,8 +315,8 @@ export default function LoginPage() {
                         type="text"
                         value={setupFullName}
                         onChange={(e) => setSetupFullName(e.target.value)}
-                        placeholder="Your full name"
-                        className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                        placeholder="Aarav Sharma"
+                        className={INPUT_CLASSES}
                       />
                     </div>
                   )}
@@ -314,7 +324,7 @@ export default function LoginPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="setup-pass"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-sm font-medium text-zinc-200"
                     >
                       New Password
                     </label>
@@ -324,14 +334,14 @@ export default function LoginPage() {
                       value={setupNewPassword}
                       onChange={(e) => setSetupNewPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                      className={INPUT_CLASSES}
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
                       htmlFor="setup-confirm"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-sm font-medium text-zinc-200"
                     >
                       Confirm Password
                     </label>
@@ -341,39 +351,42 @@ export default function LoginPage() {
                       value={setupConfirmPassword}
                       onChange={(e) => setSetupConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F7931A] focus:outline-none focus:ring-2 focus:ring-[#F7931A]/25"
+                      className={INPUT_CLASSES}
                     />
                   </div>
 
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="md"
                       onClick={() => {
                         setStep("email");
                         setErrorMsg(null);
                       }}
-                      className="rounded-full border border-white/15 px-4 py-3 text-xs font-semibold text-slate-300 hover:text-white"
                     >
                       Back
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="submit"
+                      variant="primary"
+                      size="md"
                       disabled={submitting}
-                      className="amber-glow-button flex-1 rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] py-3 text-sm font-bold text-[#040406] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+                      className="flex-1"
                     >
-                      {submitting ? "Activating..." : "Set Password & Enter →"}
-                    </button>
+                      {submitting ? "Activating..." : "Set Password"}
+                    </Button>
                   </div>
                 </form>
               )}
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-center text-xs text-slate-400">
+          <div className="mt-6 border-t border-white/[0.08] pt-4 text-center text-xs text-zinc-500 sm:text-sm">
             New to the hackathon?{" "}
             <Link
               href="/signup"
-              className="font-semibold text-[#FF9F1C] hover:underline"
+              className="font-medium text-[#F7931A] hover:underline"
             >
               Create an account
             </Link>
