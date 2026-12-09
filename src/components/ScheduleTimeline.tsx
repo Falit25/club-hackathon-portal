@@ -102,7 +102,7 @@ export function ScheduleTimeline() {
         <div
           role="tablist"
           aria-label="Filter schedule milestones"
-          className="inline-flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-[#0B0B0F]/80 p-1 backdrop-blur-md"
+          className="flex w-full gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#0B0B0F]/75 p-1 backdrop-blur-md sm:inline-flex sm:w-auto"
         >
           {FILTERS.map((filter) => {
             const isActive = activeFilter === filter;
@@ -113,7 +113,7 @@ export function ScheduleTimeline() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveFilter(filter)}
-                className={`relative h-9 rounded-lg px-3.5 text-sm font-medium transition-colors ${
+                className={`relative h-9 flex-1 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors sm:flex-none sm:px-3.5 ${
                   isActive ? "text-[#040406]" : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -131,16 +131,16 @@ export function ScheduleTimeline() {
         </div>
       </div>
 
-      <div ref={timelineRef} className="relative pl-8 sm:pl-12">
+      <div ref={timelineRef} className="relative pl-6 sm:pl-12">
         <div
           aria-hidden="true"
-          className="absolute bottom-2 left-3 top-2 w-[2px] rounded-full bg-white/10 sm:left-5"
+          className="absolute bottom-2 left-2 top-2 w-[2px] rounded-full bg-white/10 sm:left-5"
         />
 
         <motion.div
           aria-hidden="true"
           style={{ scaleY: beamScaleY, transformOrigin: "top" }}
-          className="absolute bottom-2 left-3 top-2 w-[2px] rounded-full bg-[#F7931A] sm:left-5"
+          className="absolute bottom-2 left-2 top-2 w-[2px] rounded-full bg-[#F7931A] sm:left-5"
         />
 
         <div className="space-y-4" style={{ perspective: 1000 }}>
@@ -159,12 +159,12 @@ export function ScheduleTimeline() {
             >
               <span
                 aria-hidden="true"
-                className="absolute -left-[25px] top-6 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#F7931A] bg-[#040406] sm:-left-[35px]"
+                className="absolute -left-[22px] top-6 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#F7931A] bg-[#040406] sm:-left-[35px]"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F7931A]" />
               </span>
 
-              <TiltCard className="p-5 sm:p-6">
+              <TiltCard className="p-4 sm:p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono text-xs font-medium text-[#F7931A] sm:text-sm">

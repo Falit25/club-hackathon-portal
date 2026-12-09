@@ -5,13 +5,17 @@ import { buttonVariants } from "@/components/ui/Button";
 
 export default function WhyJoinPage() {
   return (
-    <PageTransition className="mx-auto w-full max-w-5xl space-y-12 px-4 py-16 sm:px-6 sm:py-24">
+    <PageTransition className="mx-auto w-full max-w-5xl space-y-10 px-4 py-10 sm:space-y-12 sm:px-6 sm:py-16 lg:py-24">
       <WhyJoinBento />
 
       <div className="flex justify-start">
         <Link
           href="/register"
-          className={buttonVariants({ variant: "primary", size: "md" })}
+          className={buttonVariants({
+            variant: "primary",
+            size: "md",
+            className: "w-full sm:w-auto",
+          })}
         >
           Register Your Team →
         </Link>

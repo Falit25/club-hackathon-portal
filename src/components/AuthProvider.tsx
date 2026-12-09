@@ -19,6 +19,7 @@ interface AuthState {
   teammates: PortalTeammate[];
   loading: boolean;
   supabaseConfigured: boolean;
+  supabaseConfigIssue: string | null;
 }
 
 interface AuthContextValue extends AuthState {
@@ -40,22 +41,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     teammates: [],
     loading: true,
     supabaseConfigured: true,
+    supabaseConfigIssue: null,
   });
 
   const refreshSession = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
-      if (!res.ok) {
-        setState((prev) => ({ ...prev, loading: false }));
-        return;
-      }
-      const data = await res.json();
+      const [meRes, statusRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/auth/status", { cache: "no-store" }),
+      ]);
+
+      const meData = meRes.ok ? await meRes.json() : null;
+      const statusData = statusRes.ok ? await statusRes.json() : null;
+
       setState({
-        user: data.user ?? null,
-        team: data.team ?? null,
-        teammates: Array.isArray(data.teammates) ? data.teammates : [],
+        user: meData?.user ?? null,
+        team: meData?.team ?? null,
+        teammates: Array.isArray(meData?.teammates) ? meData.teammates : [],
         loading: false,
-        supabaseConfigured: Boolean(data.supabaseConfigured),
+        supabaseConfigured:
+          statusData !== null
+            ? Boolean(statusData.configured)
+            : Boolean(meData?.supabaseConfigured ?? true),
+        supabaseConfigIssue:
+          statusData?.issue ?? meData?.supabaseConfigIssue ?? null,
       });
     } catch {
       setState((prev) => ({ ...prev, loading: false }));
@@ -64,27 +73,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active) return;
-        if (!data) {
-          setState((prev) => ({ ...prev, loading: false }));
-          return;
-        }
-        setState({
-          user: data.user ?? null,
-          team: data.team ?? null,
-          teammates: Array.isArray(data.teammates) ? data.teammates : [],
-          loading: false,
-          supabaseConfigured: Boolean(data.supabaseConfigured),
-        });
-      })
-      .catch(() => {
-        if (active) {
-          setState((prev) => ({ ...prev, loading: false }));
-        }
+    Promise.all([
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+      fetch("/api/auth/status", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null),
+    ]).then(([meData, statusData]) => {
+      if (!active) return;
+      if (!meData && !statusData) {
+        setState((prev) => ({ ...prev, loading: false }));
+        return;
+      }
+      setState({
+        user: meData?.user ?? null,
+        team: meData?.team ?? null,
+        teammates: Array.isArray(meData?.teammates) ? meData.teammates : [],
+        loading: false,
+        supabaseConfigured:
+          statusData !== null
+            ? Boolean(statusData.configured)
+            : Boolean(meData?.supabaseConfigured ?? true),
+        supabaseConfigIssue:
+          statusData?.issue ?? meData?.supabaseConfigIssue ?? null,
       });
+    });
+
     return () => {
       active = false;
     };

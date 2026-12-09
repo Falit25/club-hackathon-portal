@@ -15,7 +15,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-9 px-3.5",
-  md: "h-10 px-5",
+  md: "h-11 px-5 sm:h-10",
 };
 
 export function buttonVariants({
@@ -31,10 +31,10 @@ export function buttonVariants({
 }
 
 export const INPUT_CLASSES =
-  "h-10 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#F7931A] focus:outline-none";
+  "h-11 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-base text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#F7931A] focus:outline-none sm:h-10 sm:text-sm";
 
 export const INPUT_ERROR_CLASSES =
-  "h-10 w-full rounded-lg border border-rose-500/80 bg-white/[0.04] px-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-rose-400 focus:outline-none";
+  "h-11 w-full rounded-lg border border-rose-500/80 bg-white/[0.04] px-3.5 text-base text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-rose-400 focus:outline-none sm:h-10 sm:text-sm";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

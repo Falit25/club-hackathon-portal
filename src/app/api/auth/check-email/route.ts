@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  getSupabaseAdmin,
+  supabaseDbErrorResponse,
+  supabaseNotConfiguredResponse,
+} from "@/lib/supabaseAdmin";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return NextResponse.json(
-      {
-        error:
-          "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.local.",
-        supabaseMissing: true,
-      },
-      { status: 503 }
-    );
+    return supabaseNotConfiguredResponse();
   }
 
   let body: { email?: string };
@@ -38,10 +35,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json(
-      { error: "Database error while checking email." },
-      { status: 500 }
-    );
+    return supabaseDbErrorResponse("Failed to check account email", error);
   }
 
   if (!user) {

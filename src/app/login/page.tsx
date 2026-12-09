@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
 import { AuthShell } from "@/components/AuthShell";
+import { SupabaseStatusBanner } from "@/components/SupabaseStatusBanner";
 import { Button, INPUT_CLASSES } from "@/components/ui/Button";
 
 type LoginStep = "email" | "password" | "setup-password";
@@ -14,7 +15,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { supabaseConfigured, setSessionData } = useAuth();
+  const { setSessionData } = useAuth();
 
   const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
@@ -156,8 +157,8 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <div className="w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/90 backdrop-blur-md">
-        <div className="border-b border-white/[0.08] px-6 py-5">
+      <div className="w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 backdrop-blur-md">
+        <div className="border-b border-white/[0.08] px-5 py-4 sm:px-6 sm:py-5">
           <h1 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-3xl">
             Sign In
           </h1>
@@ -166,25 +167,8 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="p-6">
-          {!supabaseConfigured && (
-            <div className="mb-5 rounded-lg border border-[#F7931A]/30 bg-[#F7931A]/10 p-3.5 text-xs leading-relaxed text-[#FF9F1C]">
-              <strong>Supabase not configured:</strong> Add{" "}
-              <code className="font-mono text-white">
-                NEXT_PUBLIC_SUPABASE_URL
-              </code>
-              ,{" "}
-              <code className="font-mono text-white">
-                NEXT_PUBLIC_SUPABASE_ANON_KEY
-              </code>
-              , and{" "}
-              <code className="font-mono text-white">
-                SUPABASE_SERVICE_ROLE_KEY
-              </code>{" "}
-              to <code className="font-mono text-white">.env.local</code> and
-              run <code className="font-mono text-white">supabase/schema.sql</code>.
-            </div>
-          )}
+        <div className="p-5 sm:p-6">
+          <SupabaseStatusBanner />
 
           {errorMsg && (
             <div

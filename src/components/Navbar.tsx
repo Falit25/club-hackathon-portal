@@ -3,54 +3,69 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/Button";
 
-const NAV_LINKS = [
+const DESKTOP_LINKS = [
   { href: "/why-join", label: "Why Join" },
   { href: "/tracks", label: "Tracks" },
   { href: "/schedule", label: "Schedule" },
   { href: "/register", label: "Register" },
 ];
 
+const MOBILE_LINKS = [
+  { href: "/", label: "Home" },
+  ...DESKTOP_LINKS,
+];
+
 export function Navbar() {
   const portalStatus = process.env.NEXT_PUBLIC_PORTAL_STATUS;
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const { user, loading, logout } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
+
+  // Automatically closes whenever pathname changes or a link closes it
+  const mobileOpen = openForPath === pathname;
+
+  const toggleDrawer = () => {
+    setOpenForPath((prev) => (prev === pathname ? null : pathname));
+  };
+
+  const closeDrawer = () => {
+    setOpenForPath(null);
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#040406]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#040406]/85 backdrop-blur-md">
       <nav
         aria-label="Primary Navigation"
-        className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6"
       >
         <Link
           href="/"
-          onClick={() => setMobileOpen(false)}
-          className="flex shrink-0 items-center gap-2.5"
+          onClick={closeDrawer}
+          className="flex min-w-0 shrink-0 items-center gap-2"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F7931A]/40 bg-[#F7931A]/15">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F7931A]/40 bg-[#F7931A]/15">
             <span className="font-mono text-xs font-semibold text-[#F7931A]">
               BC
             </span>
           </div>
-          <span className="hidden text-sm font-semibold tracking-[-0.01em] text-white sm:inline">
+          <span className="whitespace-nowrap text-xs font-semibold tracking-[-0.01em] text-white sm:text-sm">
             Blockchain Club
           </span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => {
+          {DESKTOP_LINKS.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={`relative inline-flex h-9 items-center px-3.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "text-white"
-                    : "text-zinc-400 hover:text-white"
+                  isActive ? "text-white" : "text-zinc-400 hover:text-white"
                 }`}
               >
                 {link.label}
@@ -65,16 +80,16 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <div
             data-testid="portal-status-badge"
-            className="inline-flex items-center gap-2 rounded-full border border-[#F7931A]/30 bg-white/[0.04] px-3 py-1 text-xs font-medium text-zinc-200"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F7931A]/30 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-200 sm:gap-2 sm:px-3"
           >
-            <span className="relative flex h-2 w-2">
+            <span className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F7931A] opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F7931A]" />
             </span>
-            <span className="max-w-[120px] truncate sm:max-w-none">
+            <span className="max-w-[116px] truncate sm:max-w-none">
               {portalStatus}
             </span>
           </div>
@@ -116,8 +131,8 @@ export function Navbar() {
             type="button"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-200 hover:bg-white/[0.08] md:hidden"
+            onClick={toggleDrawer}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-200 transition-colors hover:bg-white/[0.08] md:hidden"
           >
             <svg
               className="h-4 w-4"
@@ -137,72 +152,93 @@ export function Navbar() {
         </div>
       </nav>
 
-      {mobileOpen && (
-        <div className="border-t border-white/[0.08] bg-[#040406]/95 px-4 py-4 backdrop-blur-md md:hidden">
-          <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex h-10 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-white/[0.06] text-white"
-                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#F7931A]" />
-                  )}
-                </Link>
-              );
-            })}
-          </div>
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-white/[0.08] bg-[#07070A]/95 backdrop-blur-xl md:hidden"
+          >
+            <div className="px-4 py-4">
+              <div className="flex flex-col gap-1">
+                {MOBILE_LINKS.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={closeDrawer}
+                      className={`flex min-h-[44px] items-center justify-between rounded-lg px-3.5 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-[#F7931A]/15 text-white"
+                          : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      {isActive && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#F7931A]" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
 
-          <div className="mt-4 border-t border-white/[0.08] pt-4">
-            {!loading && user ? (
-              <div className="flex items-center justify-between gap-2">
-                <div className="truncate text-xs">
-                  <span className="font-medium text-zinc-100">
-                    {user.fullName || user.email}
-                  </span>{" "}
-                  <span className="font-mono text-[#F7931A]">{user.role}</span>
-                </div>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    logout();
-                  }}
-                >
-                  Logout
-                </Button>
+              <div className="mt-4 border-t border-white/[0.08] pt-4">
+                {!loading && user ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-xs">
+                      <span className="min-w-0 truncate font-medium text-zinc-100">
+                        {user.fullName || user.email}
+                      </span>
+                      <span className="ml-2 shrink-0 font-mono text-[#F7931A]">
+                        {user.role}
+                      </span>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      className="w-full"
+                      onClick={() => {
+                        closeDrawer();
+                        logout();
+                      }}
+                    >
+                      Logout
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      href="/login"
+                      onClick={closeDrawer}
+                      className={buttonVariants({
+                        variant: "secondary",
+                        size: "md",
+                        className: "w-full",
+                      })}
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={closeDrawer}
+                      className={buttonVariants({
+                        variant: "primary",
+                        size: "md",
+                        className: "w-full",
+                      })}
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className={buttonVariants({ variant: "secondary", size: "sm" })}
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileOpen(false)}
-                  className={buttonVariants({ variant: "primary", size: "sm" })}
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -14,19 +14,19 @@ export function MemberDashboardBanner() {
     <motion.section
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6"
+      className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6"
     >
-      <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 p-5 backdrop-blur-md sm:p-6">
+      <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 p-4 backdrop-blur-md sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 sm:text-sm">
               <span className="font-medium text-[#F7931A]">
                 {user.role === "leader" ? "Team Leader" : "Team Member"}
               </span>
               <span>•</span>
-              <span className="font-mono">{user.email}</span>
+              <span className="min-w-0 truncate font-mono">{user.email}</span>
             </div>
-            <h2 className="text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
+            <h2 className="truncate text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
               {user.fullName || user.email}
             </h2>
             {team ? (

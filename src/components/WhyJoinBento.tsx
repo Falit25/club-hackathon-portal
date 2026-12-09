@@ -107,7 +107,7 @@ export function WhyJoinBento() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, delay: idx * 0.05 }}
-            className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 p-5 backdrop-blur-md"
+            className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 p-4 backdrop-blur-md sm:p-5"
           >
             <p className="text-2xl font-semibold tracking-[-0.02em] text-[#F7931A] sm:text-3xl">
               <AnimatedCounter
@@ -138,7 +138,7 @@ export function WhyJoinBento() {
             }}
             className={card.span}
           >
-            <TiltCard className="p-6">
+            <TiltCard className="p-5 sm:p-6">
               <div className="space-y-2">
                 <h3 className="text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
                   {card.title}

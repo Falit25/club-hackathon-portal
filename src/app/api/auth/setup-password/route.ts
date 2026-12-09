@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  getSupabaseAdmin,
+  supabaseDbErrorResponse,
+  supabaseNotConfiguredResponse,
+} from "@/lib/supabaseAdmin";
 import { fetchUserSessionData, setSessionCookie } from "@/lib/authSession";
 
 export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return NextResponse.json(
-      {
-        error:
-          "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.local.",
-        supabaseMissing: true,
-      },
-      { status: 503 }
-    );
+    return supabaseNotConfiguredResponse();
   }
 
   let body: {
@@ -63,10 +60,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    return NextResponse.json(
-      { error: "Database error while setting up password." },
-      { status: 500 }
-    );
+    return supabaseDbErrorResponse("Failed to look up user", lookupError);
   }
 
   if (!user) {
@@ -103,10 +97,7 @@ export async function POST(request: Request) {
     .eq("id", user.id);
 
   if (updateError) {
-    return NextResponse.json(
-      { error: "Failed to save your password." },
-      { status: 500 }
-    );
+    return supabaseDbErrorResponse("Failed to save your password", updateError);
   }
 
   await setSessionCookie(user.id, user.email);

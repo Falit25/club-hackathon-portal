@@ -12,8 +12,6 @@ const SpaceBackground3D = dynamic(
 );
 
 export function SpaceSceneWrapper() {
-  const pathname = usePathname();
-  const isHome = pathname === "/";
-
-  return <SpaceBackground3D showCoin={isHome} />;
+  const pathname = usePathname() || "/";
+  return <SpaceBackground3D pathname={pathname} />;
 }

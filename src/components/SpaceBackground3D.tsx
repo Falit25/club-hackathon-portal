@@ -5,6 +5,19 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 
+interface PointerState {
+  x: number;
+  y: number;
+}
+
+interface Keyframe {
+  t: number;
+  x: number;
+  y: number;
+  z: number;
+  scale: number;
+}
+
 function createSeededRandom(seed: number) {
   let s = seed % 2147483647;
   if (s <= 0) s += 2147483646;
@@ -14,9 +27,87 @@ function createSeededRandom(seed: number) {
   };
 }
 
-function Starfield({ isMobile }: { isMobile: boolean }) {
+function sampleKeyframes(frames: Keyframe[], progress: number): Keyframe {
+  const clamped = Math.min(1, Math.max(0, progress));
+  for (let i = 0; i < frames.length - 1; i++) {
+    const a = frames[i];
+    const b = frames[i + 1];
+    if (clamped >= a.t && clamped <= b.t) {
+      const span = b.t - a.t || 1;
+      const local = (clamped - a.t) / span;
+      const eased = local * local * (3 - 2 * local);
+      const curveArc = Math.sin(eased * Math.PI) * 0.24;
+      return {
+        t: clamped,
+        x: THREE.MathUtils.lerp(a.x, b.x, eased),
+        y: THREE.MathUtils.lerp(a.y, b.y, eased) + curveArc * 0.16,
+        z: THREE.MathUtils.lerp(a.z, b.z, eased) - curveArc,
+        scale: THREE.MathUtils.lerp(a.scale, b.scale, eased),
+      };
+    }
+  }
+  return frames[frames.length - 1];
+}
+
+function getRouteKeyframes(pathname: string, isMobile: boolean): Keyframe[] {
+  if (pathname === "/") {
+    if (isMobile) {
+      return [
+        { t: 0.0, x: 0.55, y: 1.1, z: -1.75, scale: 0.58 },
+        { t: 0.25, x: -0.65, y: 0.25, z: -2.2, scale: 0.54 },
+        { t: 0.55, x: 0.65, y: -0.1, z: -2.25, scale: 0.54 },
+        { t: 0.8, x: -0.55, y: 0.2, z: -2.15, scale: 0.55 },
+        { t: 1.0, x: 0.35, y: 0.35, z: -1.95, scale: 0.58 },
+      ];
+    }
+    return [
+      { t: 0.0, x: 2.38, y: 0.05, z: 0.0, scale: 0.9 },
+      { t: 0.22, x: -2.25, y: -0.15, z: -1.85, scale: 0.72 },
+      { t: 0.48, x: 2.15, y: 0.12, z: -2.1, scale: 0.68 },
+      { t: 0.74, x: -2.1, y: -0.12, z: -1.95, scale: 0.7 },
+      { t: 1.0, x: 1.95, y: 0.3, z: -1.65, scale: 0.75 },
+    ];
+  }
+
+  if (
+    pathname === "/why-join" ||
+    pathname === "/tracks" ||
+    pathname === "/schedule"
+  ) {
+    if (isMobile) {
+      return [
+        { t: 0.0, x: 0.65, y: 0.85, z: -2.25, scale: 0.55 },
+        { t: 1.0, x: -0.65, y: -0.4, z: -2.3, scale: 0.55 },
+      ];
+    }
+    return [
+      { t: 0.0, x: 2.2, y: 0.2, z: -2.0, scale: 0.76 },
+      { t: 0.5, x: 0.0, y: -0.15, z: -2.3, scale: 0.7 },
+      { t: 1.0, x: -2.15, y: 0.15, z: -2.0, scale: 0.76 },
+    ];
+  }
+
+  if (isMobile) {
+    return [
+      { t: 0.0, x: 0.6, y: 1.15, z: -2.4, scale: 0.52 },
+      { t: 1.0, x: -0.6, y: -0.65, z: -2.4, scale: 0.52 },
+    ];
+  }
+  return [
+    { t: 0.0, x: 2.55, y: 0.25, z: -2.1, scale: 0.72 },
+    { t: 1.0, x: 2.25, y: -0.25, z: -2.15, scale: 0.7 },
+  ];
+}
+
+function Starfield({
+  isMobile,
+  pointerRef,
+}: {
+  isMobile: boolean;
+  pointerRef: React.MutableRefObject<PointerState>;
+}) {
   const pointsRef = useRef<THREE.Points>(null);
-  const count = isMobile ? 450 : 1200;
+  const count = isMobile ? 480 : 1100;
 
   const { positions, colors } = useMemo(() => {
     const rand = createSeededRandom(2026);
@@ -42,13 +133,13 @@ function Starfield({ isMobile }: { isMobile: boolean }) {
     return { positions: pos, colors: col };
   }, [count]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (!pointsRef.current) return;
-    pointsRef.current.rotation.y += delta * 0.018;
-    pointsRef.current.rotation.x += delta * 0.008;
+    pointsRef.current.rotation.y += delta * 0.016;
+    pointsRef.current.rotation.x += delta * 0.007;
 
-    const targetX = state.pointer.x * 0.35;
-    const targetY = state.pointer.y * 0.25;
+    const targetX = pointerRef.current.x * 0.35;
+    const targetY = pointerRef.current.y * 0.25;
     pointsRef.current.position.x = THREE.MathUtils.lerp(
       pointsRef.current.position.x,
       targetX,
@@ -64,20 +155,14 @@ function Starfield({ isMobile }: { isMobile: boolean }) {
   return (
     <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
-        <bufferAttribute
-          attach="attributes-color"
-          args={[colors, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={isMobile ? 0.045 : 0.038}
+        size={isMobile ? 0.048 : 0.038}
         vertexColors
         transparent
-        opacity={0.82}
+        opacity={0.78}
         sizeAttenuation
         depthWrite={false}
       />
@@ -85,13 +170,15 @@ function Starfield({ isMobile }: { isMobile: boolean }) {
   );
 }
 
-function BitcoinEmblem({ zOffset, flip = false }: { zOffset: number; flip?: boolean }) {
+function BitcoinEmblem({
+  zOffset,
+  flip = false,
+}: {
+  zOffset: number;
+  flip?: boolean;
+}) {
   return (
-    <group
-      position={[0, 0, zOffset]}
-      rotation={[0, flip ? Math.PI : 0, 0]}
-    >
-      {/* Vertical stem + top/bottom serifs */}
+    <group position={[0, 0, zOffset]} rotation={[0, flip ? Math.PI : 0, 0]}>
       <mesh position={[-0.12, 0, 0]}>
         <boxGeometry args={[0.11, 0.96, 0.04]} />
         <meshStandardMaterial
@@ -143,7 +230,6 @@ function BitcoinEmblem({ zOffset, flip = false }: { zOffset: number; flip?: bool
         />
       </mesh>
 
-      {/* Upper B loop */}
       <mesh position={[0.04, 0.17, 0]} rotation={[0, 0, -Math.PI / 2]}>
         <torusGeometry args={[0.18, 0.052, 16, 32, Math.PI]} />
         <meshStandardMaterial
@@ -165,7 +251,6 @@ function BitcoinEmblem({ zOffset, flip = false }: { zOffset: number; flip?: bool
         />
       </mesh>
 
-      {/* Middle bar */}
       <mesh position={[-0.04, 0, 0]}>
         <boxGeometry args={[0.28, 0.104, 0.04]} />
         <meshStandardMaterial
@@ -177,7 +262,6 @@ function BitcoinEmblem({ zOffset, flip = false }: { zOffset: number; flip?: bool
         />
       </mesh>
 
-      {/* Lower B loop */}
       <mesh position={[0.06, -0.18, 0]} rotation={[0, 0, -Math.PI / 2]}>
         <torusGeometry args={[0.19, 0.054, 16, 32, Math.PI]} />
         <meshStandardMaterial
@@ -202,11 +286,22 @@ function BitcoinEmblem({ zOffset, flip = false }: { zOffset: number; flip?: bool
   );
 }
 
-function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
+function BlockchainCoinCore({
+  isMobile,
+  isTouchDevice,
+  pathname,
+  pointerRef,
+}: {
+  isMobile: boolean;
+  isTouchDevice: boolean;
+  pathname: string;
+  pointerRef: React.MutableRefObject<PointerState>;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const ring1Ref = useRef<THREE.Mesh>(null);
   const ring2Ref = useRef<THREE.Mesh>(null);
   const scrollProgressRef = useRef(0);
+  const smoothScrollRef = useRef(0);
   const coinDepth = 0.16;
 
   useEffect(() => {
@@ -218,71 +313,63 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
     };
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
-  }, []);
+    window.addEventListener("resize", updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+    };
+  }, [pathname]);
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
     const t = state.clock.elapsedTime;
-    const scroll = scrollProgressRef.current;
+    smoothScrollRef.current = THREE.MathUtils.lerp(
+      smoothScrollRef.current,
+      scrollProgressRef.current,
+      0.08
+    );
+    const scroll = smoothScrollRef.current;
 
-    // Scroll-driven keyframes: Hero (right) -> Schedule (left bg) -> Form/Directory (right frame)
-    let targetX = isMobile ? 0 : 2.35;
-    let targetY = isMobile ? 1.15 : 0.15;
-    let targetZ = isMobile ? -1.4 : 0;
-    let targetScale = isMobile ? 0.68 : 1.08;
+    const frames = getRouteKeyframes(pathname, isMobile);
+    const target = sampleKeyframes(frames, scroll);
 
-    if (scroll < 0.45) {
-      const p = scroll / 0.45;
-      targetX = THREE.MathUtils.lerp(isMobile ? 0 : 2.35, isMobile ? -0.6 : -2.25, p);
-      targetY = THREE.MathUtils.lerp(isMobile ? 1.15 : 0.15, -0.25, p);
-      targetZ = THREE.MathUtils.lerp(isMobile ? -1.4 : 0, -1.8, p);
-      targetScale = THREE.MathUtils.lerp(isMobile ? 0.68 : 1.08, isMobile ? 0.55 : 0.84, p);
-    } else {
-      const p = (scroll - 0.45) / 0.55;
-      targetX = THREE.MathUtils.lerp(isMobile ? -0.6 : -2.25, isMobile ? 0.4 : 2.15, p);
-      targetY = THREE.MathUtils.lerp(-0.25, -0.1, p);
-      targetZ = THREE.MathUtils.lerp(-1.8, -1.1, p);
-      targetScale = THREE.MathUtils.lerp(isMobile ? 0.55 : 0.84, isMobile ? 0.6 : 0.94, p);
-    }
-
-    // Subtle float + mouse parallax
-    const floatY = Math.sin(t * 1.1) * 0.12;
-    const mouseOffsetX = state.pointer.x * 0.25;
-    const mouseOffsetY = state.pointer.y * 0.2;
+    const floatY = Math.sin(t * 1.1) * 0.1;
+    const activePointerX = isTouchDevice ? 0 : pointerRef.current.x;
+    const activePointerY = isTouchDevice ? 0 : pointerRef.current.y;
+    const mouseOffsetX = activePointerX * 0.24;
+    const mouseOffsetY = activePointerY * 0.18;
 
     groupRef.current.position.x = THREE.MathUtils.lerp(
       groupRef.current.position.x,
-      targetX + mouseOffsetX,
+      target.x + mouseOffsetX,
       0.06
     );
     groupRef.current.position.y = THREE.MathUtils.lerp(
       groupRef.current.position.y,
-      targetY + floatY + mouseOffsetY,
+      target.y + floatY + mouseOffsetY,
       0.06
     );
     groupRef.current.position.z = THREE.MathUtils.lerp(
       groupRef.current.position.z,
-      targetZ,
+      target.z,
       0.06
     );
 
     const nextScale = THREE.MathUtils.lerp(
       groupRef.current.scale.x,
-      targetScale,
+      target.scale,
       0.06
     );
     groupRef.current.scale.setScalar(nextScale);
 
-    // Continuous spin + scroll-linked twist
     groupRef.current.rotation.y = THREE.MathUtils.lerp(
       groupRef.current.rotation.y,
-      t * 0.35 + scroll * Math.PI * 2.2 + state.pointer.x * 0.3,
+      t * 0.35 + scroll * Math.PI * 2.4 + activePointerX * 0.38,
       0.08
     );
     groupRef.current.rotation.x = THREE.MathUtils.lerp(
       groupRef.current.rotation.x,
-      Math.sin(t * 0.5) * 0.14 + scroll * 0.4 - state.pointer.y * 0.2,
+      Math.sin(t * 0.5) * 0.14 + scroll * 0.45 - activePointerY * 0.28,
       0.08
     );
 
@@ -296,11 +383,12 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
     }
   });
 
+  const segments = isMobile ? 40 : 64;
+
   return (
-    <group ref={groupRef} position={[2.35, 0.15, 0]}>
-      {/* Metallic Orange Coin Body (faces camera along Z) */}
+    <group ref={groupRef} position={[2.38, 0.05, 0]} scale={0.9}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[1.08, 1.08, coinDepth, 64]} />
+        <cylinderGeometry args={[1.08, 1.08, coinDepth, segments]} />
         <meshStandardMaterial
           color="#F7931A"
           emissive="#D96B00"
@@ -310,9 +398,8 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
         />
       </mesh>
 
-      {/* Flush Outer Raised Coin Rim (XY plane, aligned around cylinder edge) */}
       <mesh>
-        <torusGeometry args={[1.08, 0.085, 24, 64]} />
+        <torusGeometry args={[1.08, 0.085, 20, segments]} />
         <meshStandardMaterial
           color="#FF9F1C"
           emissive="#D96B00"
@@ -322,9 +409,8 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
         />
       </mesh>
 
-      {/* Embossed Inner Bevel Rings on Front & Back Faces */}
       <mesh position={[0, 0, coinDepth / 2 + 0.012]}>
-        <torusGeometry args={[0.84, 0.022, 16, 64]} />
+        <torusGeometry args={[0.84, 0.022, 14, segments]} />
         <meshStandardMaterial
           color="#FFB347"
           emissive="#F7931A"
@@ -334,7 +420,7 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
         />
       </mesh>
       <mesh position={[0, 0, -(coinDepth / 2 + 0.012)]}>
-        <torusGeometry args={[0.84, 0.022, 16, 64]} />
+        <torusGeometry args={[0.84, 0.022, 14, segments]} />
         <meshStandardMaterial
           color="#FFB347"
           emissive="#F7931A"
@@ -344,13 +430,11 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
         />
       </mesh>
 
-      {/* Crisp Solid Glowing Bitcoin Emblem on Both Faces (Zero Clipping) */}
       <BitcoinEmblem zOffset={coinDepth / 2 + 0.03} />
       <BitcoinEmblem zOffset={-(coinDepth / 2 + 0.03)} flip />
 
-      {/* Orbital Energy Ring 1 (Outside Coin Radius) */}
       <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.2, 0]}>
-        <torusGeometry args={[1.68, 0.02, 16, 80]} />
+        <torusGeometry args={[1.64, 0.02, 14, isMobile ? 56 : 80]} />
         <meshStandardMaterial
           color="#FFB347"
           emissive="#F7931A"
@@ -360,9 +444,8 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
         />
       </mesh>
 
-      {/* Orbital Energy Ring 2 (Outside Coin Radius) */}
       <mesh ref={ring2Ref} rotation={[-Math.PI / 3.5, -0.3, 0]}>
-        <torusGeometry args={[1.98, 0.015, 16, 80]} />
+        <torusGeometry args={[1.92, 0.015, 14, isMobile ? 56 : 80]} />
         <meshStandardMaterial
           color="#FF9F1C"
           emissive="#FF6B00"
@@ -375,43 +458,87 @@ function BlockchainCoinCore({ isMobile }: { isMobile: boolean }) {
   );
 }
 
-function CameraRig() {
+function CameraRig({
+  pointerRef,
+  isTouchDevice,
+}: {
+  pointerRef: React.MutableRefObject<PointerState>;
+  isTouchDevice: boolean;
+}) {
   useFrame((state) => {
     const cam = state.camera;
-    cam.position.x = THREE.MathUtils.lerp(
-      cam.position.x,
-      state.pointer.x * 0.22,
-      0.04
-    );
-    cam.position.y = THREE.MathUtils.lerp(
-      cam.position.y,
-      state.pointer.y * 0.16,
-      0.04
-    );
+    const px = isTouchDevice ? 0 : pointerRef.current.x;
+    const py = isTouchDevice ? 0 : pointerRef.current.y;
+    cam.position.x = THREE.MathUtils.lerp(cam.position.x, px * 0.22, 0.04);
+    cam.position.y = THREE.MathUtils.lerp(cam.position.y, py * 0.16, 0.04);
     cam.lookAt(0, 0, 0);
   });
   return null;
 }
 
-export function SpaceBackground3D({ showCoin = true }: { showCoin?: boolean }) {
-  const [isMobile, setIsMobile] = useState(false);
+export function SpaceBackground3D({ pathname }: { pathname: string }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+  const [isTouchDevice, setIsTouchDevice] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(pointer: coarse)").matches
+      : false
+  );
+  const pointerRef = useRef<PointerState>({ x: 0, y: 0 });
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
+    const coarseQuery = window.matchMedia("(pointer: coarse)");
+
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      setIsTouchDevice(coarseQuery.matches);
+    };
+
+    const handleCoarseChange = (e: MediaQueryListEvent) => {
+      setIsTouchDevice(e.matches);
+      if (e.matches) {
+        pointerRef.current.x = 0;
+        pointerRef.current.y = 0;
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (coarseQuery.matches || e.pointerType === "touch") {
+        pointerRef.current.x = 0;
+        pointerRef.current.y = 0;
+        return;
+      }
+      if (window.innerWidth <= 0 || window.innerHeight <= 0) return;
+      pointerRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+
+    window.addEventListener("resize", handleResize, { passive: true });
+    coarseQuery.addEventListener("change", handleCoarseChange);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      coarseQuery.removeEventListener("change", handleCoarseChange);
+      window.removeEventListener("pointermove", handlePointerMove);
+    };
   }, []);
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{ touchAction: "pan-y" }}
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden touch-pan-y"
     >
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={isMobile ? [1, 1.25] : [1, 2]}
         camera={{ position: [0, 0, 6.2], fov: 45 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{
+          antialias: !isMobile,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
       >
         <ambientLight intensity={0.75} />
         <hemisphereLight args={["#FFE4B5", "#241204", 0.9]} />
@@ -419,7 +546,7 @@ export function SpaceBackground3D({ showCoin = true }: { showCoin?: boolean }) {
         <pointLight position={[5, 4, 5]} intensity={2.4} color="#FFB347" />
         <pointLight position={[-5, -3, 4]} intensity={1.6} color="#F7931A" />
 
-        <Environment resolution={256}>
+        <Environment resolution={isMobile ? 128 : 256}>
           <Lightformer
             form="rect"
             intensity={2.5}
@@ -443,9 +570,14 @@ export function SpaceBackground3D({ showCoin = true }: { showCoin?: boolean }) {
           />
         </Environment>
 
-        <CameraRig />
-        <Starfield isMobile={isMobile} />
-        {showCoin && <BlockchainCoinCore isMobile={isMobile} />}
+        <CameraRig pointerRef={pointerRef} isTouchDevice={isTouchDevice} />
+        <Starfield isMobile={isMobile} pointerRef={pointerRef} />
+        <BlockchainCoinCore
+          isMobile={isMobile}
+          isTouchDevice={isTouchDevice}
+          pathname={pathname}
+          pointerRef={pointerRef}
+        />
       </Canvas>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 interface TiltCardProps {
@@ -11,6 +11,7 @@ interface TiltCardProps {
 export function TiltCard({ children, className = "" }: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
+  const [canHover, setCanHover] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -24,7 +25,16 @@ export function TiltCard({ children, className = "" }: TiltCardProps) {
     damping: 24,
   });
 
+  useEffect(() => {
+    const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setCanHover(hoverQuery.matches);
+    update();
+    hoverQuery.addEventListener("change", update);
+    return () => hoverQuery.removeEventListener("change", update);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canHover) return;
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
 
@@ -37,32 +47,39 @@ export function TiltCard({ children, className = "" }: TiltCardProps) {
   };
 
   const handleMouseLeave = () => {
+    if (!canHover) return;
     mouseX.set(0);
     mouseY.set(0);
     setSpotlight((prev) => ({ ...prev, active: false }));
   };
 
   return (
-    <div style={{ perspective: 1000 }} className="h-full">
+    <div style={canHover ? { perspective: 1000 } : undefined} className="h-full">
       <motion.div
         ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-        className={`group relative h-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 backdrop-blur-md transition-colors duration-200 hover:border-white/20 ${className}`}
+        onMouseMove={canHover ? handleMouseMove : undefined}
+        onMouseLeave={canHover ? handleMouseLeave : undefined}
+        style={
+          canHover
+            ? {
+                rotateX,
+                rotateY,
+                transformStyle: "preserve-3d",
+              }
+            : undefined
+        }
+        className={`group relative h-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 backdrop-blur-md transition-colors duration-200 hover:border-white/20 ${className}`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-200"
-          style={{
-            opacity: spotlight.active ? 1 : 0,
-            background: `radial-gradient(320px circle at ${spotlight.x}% ${spotlight.y}%, rgba(247, 147, 26, 0.1), transparent 65%)`,
-          }}
-        />
+        {canHover && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-200"
+            style={{
+              opacity: spotlight.active ? 1 : 0,
+              background: `radial-gradient(320px circle at ${spotlight.x}% ${spotlight.y}%, rgba(247, 147, 26, 0.1), transparent 65%)`,
+            }}
+          />
+        )}
         <div className="relative z-10 h-full">{children}</div>
       </motion.div>
     </div>

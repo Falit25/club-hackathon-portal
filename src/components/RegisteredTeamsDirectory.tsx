@@ -24,7 +24,7 @@ export function RegisteredTeamsDirectory({
           Registered Teams
         </h2>
 
-        <div className="inline-flex items-center gap-2 self-start rounded-lg border border-white/[0.08] bg-[#0B0B0F]/80 px-3.5 py-2 text-xs text-zinc-400 sm:self-auto sm:text-sm">
+        <div className="inline-flex items-center gap-2 self-start rounded-lg border border-white/[0.08] bg-[#0B0B0F]/75 px-3.5 py-2 text-xs text-zinc-400 backdrop-blur-md sm:self-auto sm:text-sm">
           <span>Total Teams Registered:</span>
           <span className="font-mono font-semibold text-[#F7931A]">
             {isHydrated ? teams.length : 0}
@@ -33,7 +33,7 @@ export function RegisteredTeamsDirectory({
       </div>
 
       {!isHydrated ? (
-        <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 p-8 text-center text-sm text-zinc-400 backdrop-blur-md">
+        <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 p-8 text-center text-sm text-zinc-400 backdrop-blur-md">
           Loading registered teams...
         </div>
       ) : teams.length === 0 ? (
@@ -61,11 +61,11 @@ export function RegisteredTeamsDirectory({
                   damping: 26,
                 }}
               >
-                <TiltCard className="p-5">
-                  <div className="flex h-full flex-col justify-between space-y-4">
-                    <div className="space-y-2.5">
+                <TiltCard className="p-4 sm:p-5">
+                  <div className="flex h-full min-w-0 flex-col justify-between space-y-4">
+                    <div className="min-w-0 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="truncate text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
+                        <h3 className="min-w-0 truncate break-words text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
                           {team.teamName}
                         </h3>
                         <span className="shrink-0 font-mono text-xs text-[#F7931A]">
@@ -78,16 +78,16 @@ export function RegisteredTeamsDirectory({
                       </p>
                     </div>
 
-                    <dl className="space-y-1.5 border-t border-white/[0.08] pt-3 text-xs text-zinc-500 sm:text-sm">
+                    <dl className="min-w-0 space-y-1.5 border-t border-white/[0.08] pt-3 text-xs text-zinc-500 sm:text-sm">
                       <div className="flex items-center justify-between gap-2">
-                        <dt>Leader</dt>
-                        <dd className="truncate font-medium text-zinc-200">
+                        <dt className="shrink-0">Leader</dt>
+                        <dd className="min-w-0 truncate break-words font-medium text-zinc-200">
                           {team.leaderName}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <dt>Email</dt>
-                        <dd className="truncate font-mono text-zinc-300">
+                        <dt className="shrink-0">Email</dt>
+                        <dd className="min-w-0 truncate break-all font-mono text-zinc-300">
                           {team.leaderEmail}
                         </dd>
                       </div>

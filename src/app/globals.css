@@ -18,11 +18,43 @@
 html {
   scroll-behavior: smooth;
   background-color: #040406;
+  overflow-x: clip;
 }
 
 body {
   background-color: #040406;
   color: #f4f4f5;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+@keyframes marquee-scroll-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  animation: marquee-scroll-left 36s linear infinite;
+}
+
+.marquee-track-right {
+  animation: marquee-scroll-right 38s linear infinite;
+}
+
+.marquee-row:hover .marquee-track-left,
+.marquee-row:hover .marquee-track-right {
+  animation-play-state: paused;
 }

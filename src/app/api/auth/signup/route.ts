@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  getSupabaseAdmin,
+  supabaseDbErrorResponse,
+  supabaseNotConfiguredResponse,
+} from "@/lib/supabaseAdmin";
 import { fetchUserSessionData, setSessionCookie } from "@/lib/authSession";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,14 +23,7 @@ interface SignupBody {
 export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return NextResponse.json(
-      {
-        error:
-          "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to .env.local.",
-        supabaseMissing: true,
-      },
-      { status: 503 }
-    );
+    return supabaseNotConfiguredResponse();
   }
 
   let body: SignupBody;
@@ -114,9 +111,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    return NextResponse.json(
-      { error: "Database error while checking existing account." },
-      { status: 500 }
+    return supabaseDbErrorResponse(
+      "Failed to check existing account",
+      lookupError
     );
   }
 
@@ -147,10 +144,7 @@ export async function POST(request: Request) {
       .single();
 
     if (teamError || !teamData) {
-      return NextResponse.json(
-        { error: "Failed to create team record." },
-        { status: 500 }
-      );
+      return supabaseDbErrorResponse("Failed to create team record", teamError);
     }
     teamId = teamData.id;
   }
@@ -169,10 +163,7 @@ export async function POST(request: Request) {
     .single();
 
   if (leaderError || !insertedLeader) {
-    return NextResponse.json(
-      { error: "Failed to create user account." },
-      { status: 500 }
-    );
+    return supabaseDbErrorResponse("Failed to create user account", leaderError);
   }
 
   // 3. Pre-provision unique team member emails (skip any that already exist)
@@ -198,7 +189,16 @@ export async function POST(request: Request) {
       }));
 
     if (membersToInsert.length > 0) {
-      await supabase.from("portal_users").insert(membersToInsert);
+      const { error: membersError } = await supabase
+        .from("portal_users")
+        .insert(membersToInsert);
+
+      if (membersError) {
+        return supabaseDbErrorResponse(
+          "Leader created, but failed to pre-register team members",
+          membersError
+        );
+      }
     }
   }
 

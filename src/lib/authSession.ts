@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cleanEnvValue } from "@/lib/supabaseAdmin";
 
 export const SESSION_COOKIE_NAME = "bc_portal_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -37,8 +38,8 @@ interface SessionPayload {
 
 function getSessionSecret(): string {
   return (
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY) ||
+    cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
     "bc-vitb-hackathon-dev-secret-2026"
   );
 }

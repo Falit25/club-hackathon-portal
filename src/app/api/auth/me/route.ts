@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabaseAdmin";
+import {
+  getSupabaseAdmin,
+  getSupabaseConfigStatus,
+} from "@/lib/supabaseAdmin";
 import {
   fetchUserSessionData,
   SESSION_COOKIE_NAME,
@@ -9,7 +12,7 @@ import {
 
 export async function GET() {
   const cookieStore = await cookies();
-  const supabaseConfigured = isSupabaseConfigured();
+  const status = getSupabaseConfigStatus();
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {
@@ -17,7 +20,8 @@ export async function GET() {
       user: null,
       team: null,
       teammates: [],
-      supabaseConfigured,
+      supabaseConfigured: status.configured,
+      supabaseConfigIssue: status.issue,
     });
   }
 
@@ -27,7 +31,8 @@ export async function GET() {
       user: null,
       team: null,
       teammates: [],
-      supabaseConfigured,
+      supabaseConfigured: status.configured,
+      supabaseConfigIssue: status.issue,
     });
   }
 
@@ -37,13 +42,15 @@ export async function GET() {
       user: null,
       team: null,
       teammates: [],
-      supabaseConfigured,
+      supabaseConfigured: status.configured,
+      supabaseConfigIssue: status.issue,
     });
   }
 
   const sessionData = await fetchUserSessionData(supabase, payload.userId);
   return NextResponse.json({
     ...sessionData,
-    supabaseConfigured,
+    supabaseConfigured: status.configured,
+    supabaseConfigIssue: status.issue,
   });
 }

@@ -133,7 +133,7 @@ export function TeamRegistrationForm({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/80 p-6 backdrop-blur-md sm:p-8"
+        className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 p-5 backdrop-blur-md sm:p-8"
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -287,7 +287,12 @@ export function TeamRegistrationForm({
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="submit" variant="primary" size="md">
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            className="w-full sm:w-auto"
+          >
             Register Team
           </Button>
 

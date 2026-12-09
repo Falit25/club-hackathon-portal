@@ -19,16 +19,16 @@ const TRACK_DESCRIPTIONS: Record<ProblemTrack, string> = {
 
 export default function TracksPage() {
   return (
-    <PageTransition className="mx-auto w-full max-w-5xl space-y-10 px-4 py-16 sm:px-6 sm:py-24">
+    <PageTransition className="mx-auto w-full max-w-5xl space-y-8 px-4 py-10 sm:space-y-10 sm:px-6 sm:py-16 lg:py-24">
       <h1 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-3xl">
         Problem Tracks
       </h1>
 
       <TechMarquee />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PROBLEM_TRACKS.map((track) => (
-          <TiltCard key={track} className="p-6">
+          <TiltCard key={track} className="p-5 sm:p-6">
             <div className="flex h-full flex-col justify-between space-y-5">
               <div className="space-y-2">
                 <h2 className="truncate text-base font-medium tracking-[-0.01em] text-white sm:text-lg">
@@ -41,7 +41,7 @@ export default function TracksPage() {
 
               <Link
                 href={`/register?track=${encodeURIComponent(track)}`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#F7931A] transition-colors hover:text-[#FF9F1C]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-[#F7931A] transition-colors hover:text-[#FF9F1C]"
               >
                 <span>Select Track</span>
                 <span aria-hidden="true">→</span>
