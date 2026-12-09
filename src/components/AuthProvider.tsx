@@ -13,8 +13,6 @@ import type {
   PortalUserPublic,
 } from "@/lib/authSession";
 
-export type AuthTab = "login" | "signup";
-
 interface AuthState {
   user: PortalUserPublic | null;
   team: PortalTeamPublic | null;
@@ -24,10 +22,6 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
-  isAuthModalOpen: boolean;
-  authModalTab: AuthTab;
-  openAuthModal: (tab?: AuthTab) => void;
-  closeAuthModal: () => void;
   setSessionData: (data: {
     user: PortalUserPublic | null;
     team: PortalTeamPublic | null;
@@ -47,9 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading: true,
     supabaseConfigured: true,
   });
-
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalTab, setAuthModalTab] = useState<AuthTab>("login");
 
   const refreshSession = useCallback(async () => {
     try {
@@ -99,15 +90,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const openAuthModal = useCallback((tab: AuthTab = "login") => {
-    setAuthModalTab(tab);
-    setIsAuthModalOpen(true);
-  }, []);
-
-  const closeAuthModal = useCallback(() => {
-    setIsAuthModalOpen(false);
-  }, []);
-
   const setSessionData = useCallback(
     (data: {
       user: PortalUserPublic | null;
@@ -142,10 +124,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         ...state,
-        isAuthModalOpen,
-        authModalTab,
-        openAuthModal,
-        closeAuthModal,
         setSessionData,
         refreshSession,
         logout,

@@ -6,7 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 
 export function Navbar() {
   const portalStatus = process.env.NEXT_PUBLIC_PORTAL_STATUS;
-  const { user, loading, openAuthModal, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#040406]/75 backdrop-blur-2xl">
@@ -76,9 +76,14 @@ export function Navbar() {
 
           {!loading && user ? (
             <div className="flex items-center gap-2">
-              <span className="hidden rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white sm:inline-block">
-                {user.fullName || user.email}
-              </span>
+              <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs sm:inline-flex">
+                <span className="font-semibold text-white">
+                  {user.fullName || user.email}
+                </span>
+                <span className="rounded-full border border-[#F7931A]/40 bg-[#F7931A]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#FF9F1C]">
+                  {user.role}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={logout}
@@ -89,20 +94,18 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openAuthModal("login")}
+              <Link
+                href="/login"
                 className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#F7931A]/50 hover:text-white"
               >
                 Login
-              </button>
-              <button
-                type="button"
-                onClick={() => openAuthModal("signup")}
+              </Link>
+              <Link
+                href="/signup"
                 className="rounded-full bg-gradient-to-r from-[#FF8C1A] to-[#F7931A] px-3.5 py-1.5 text-xs font-bold text-[#040406] shadow-[0_0_16px_rgba(247,147,26,0.35)] transition-transform hover:-translate-y-0.5"
               >
                 Sign Up
-              </button>
+              </Link>
             </div>
           )}
         </div>

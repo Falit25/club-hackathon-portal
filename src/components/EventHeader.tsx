@@ -2,11 +2,8 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { useAuth } from "@/components/AuthProvider";
 
 export function EventHeader() {
-  const { user, openAuthModal } = useAuth();
-
   return (
     <section className="relative z-10 overflow-hidden border-b border-white/10">
       <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pb-28 sm:pt-16 lg:px-8">
@@ -73,15 +70,6 @@ export function EventHeader() {
                   →
                 </span>
               </a>
-              {!user && (
-                <button
-                  type="button"
-                  onClick={() => openAuthModal("signup")}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#F7931A]/40 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-[#FF9F1C] backdrop-blur-xl transition-all duration-300 hover:border-[#F7931A] hover:bg-[#F7931A]/10"
-                >
-                  Leader Sign Up / Member Login
-                </button>
-              )}
               <a
                 href="#schedule"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xl transition-all duration-300 hover:border-[#F7931A]/50 hover:bg-white/[0.06]"
