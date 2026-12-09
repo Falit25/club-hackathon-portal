@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --background: #040406;
+  --foreground: #f8fafc;
+  --amber-primary: #f7931a;
+  --amber-bright: #ff9f1c;
+  --amber-deep: #ff6b00;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Space Grotesk", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #040406;
+}
+
+body {
+  background-color: #040406;
+  color: #f8fafc;
+  overflow-x: hidden;
+}
+
+.amber-glow-button {
+  box-shadow: 0 0 30px rgba(247, 147, 26, 0.45);
+}
+
+.amber-glow-button:hover {
+  box-shadow: 0 0 42px rgba(255, 159, 28, 0.65);
+}
