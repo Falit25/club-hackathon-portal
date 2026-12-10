@@ -124,8 +124,12 @@ export function getSupabaseConfigStatus(): SupabaseConfigStatus {
   };
 }
 
-export function isSupabaseConfigured(): boolean {
+export function isSupabaseConfiguredOnServer(): boolean {
   return getSupabaseConfigStatus().configured;
+}
+
+export function isSupabaseConfigured(): boolean {
+  return isSupabaseConfiguredOnServer();
 }
 
 export function getSupabaseAdmin(): SupabaseClient | null {

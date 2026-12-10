@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useAuth } from "@/components/AuthProvider";
+import { useAuth } from "@/context/AuthContext";
 
 export function SupabaseStatusBanner() {
   const { loading, supabaseConfigured, supabaseConfigIssue } = useAuth();

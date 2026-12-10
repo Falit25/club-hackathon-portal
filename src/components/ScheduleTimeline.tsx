@@ -3,69 +3,12 @@
 import React, { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { TiltCard } from "@/components/TiltCard";
+import {
+  SCHEDULE_MILESTONES,
+  type ScheduleCategory,
+} from "@/data/schedule";
 
-type ScheduleCategory = "Day 1" | "Day 2" | "Judging";
 type FilterOption = "All" | ScheduleCategory;
-
-interface Milestone {
-  id: string;
-  time: string;
-  title: string;
-  description: string;
-  category: ScheduleCategory;
-  location: string;
-}
-
-const MILESTONES: Milestone[] = [
-  {
-    id: "checkin",
-    time: "Day 1 • 09:00 AM",
-    title: "Check-in & Opening",
-    description: "Badge pickup, keynote kickoff, and track briefings.",
-    category: "Day 1",
-    location: "Main Auditorium",
-  },
-  {
-    id: "hacking-begins",
-    time: "Day 1 • 10:30 AM",
-    title: "Hacking Begins",
-    description: "Official start of the 24-hour build sprint.",
-    category: "Day 1",
-    location: "Innovation Hall",
-  },
-  {
-    id: "mentor-checkin",
-    time: "Day 1 • 04:00 PM",
-    title: "Mentor Check-in",
-    description: "1-on-1 architecture and security feedback with mentors.",
-    category: "Day 1",
-    location: "Mentor Pods A–D",
-  },
-  {
-    id: "mid-eval",
-    time: "Day 2 • 12:00 AM",
-    title: "Mid-Evaluation",
-    description: "Short checkpoint demos to review prototype progress.",
-    category: "Day 2",
-    location: "Innovation Hall",
-  },
-  {
-    id: "code-freeze",
-    time: "Day 2 • 10:30 AM",
-    title: "Code Freeze",
-    description: "Final deadline for GitHub repo and deployment links.",
-    category: "Day 2",
-    location: "Portal",
-  },
-  {
-    id: "final-pitch",
-    time: "Day 2 • 12:00 PM",
-    title: "Final Pitch & Judging",
-    description: "3-minute product demos and 2-minute Q&A with judges.",
-    category: "Judging",
-    location: "Main Auditorium",
-  },
-];
 
 const FILTERS: FilterOption[] = ["All", "Day 1", "Day 2", "Judging"];
 
@@ -82,8 +25,8 @@ export function ScheduleTimeline() {
 
   const filteredMilestones =
     activeFilter === "All"
-      ? MILESTONES
-      : MILESTONES.filter((item) => item.category === activeFilter);
+      ? SCHEDULE_MILESTONES
+      : SCHEDULE_MILESTONES.filter((item) => item.category === activeFilter);
 
   return (
     <section

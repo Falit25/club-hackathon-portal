@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { useAuth } from "@/components/AuthProvider";
+import { useAuth } from "@/context/AuthContext";
 import { Button, buttonVariants } from "@/components/ui/Button";
 
 const DESKTOP_LINKS = [
@@ -14,18 +14,13 @@ const DESKTOP_LINKS = [
   { href: "/register", label: "Register" },
 ];
 
-const MOBILE_LINKS = [
-  { href: "/", label: "Home" },
-  ...DESKTOP_LINKS,
-];
-
 export function Navbar() {
   const portalStatus = process.env.NEXT_PUBLIC_PORTAL_STATUS;
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [openForPath, setOpenForPath] = useState<string | null>(null);
 
-  // Automatically closes whenever pathname changes or a link closes it
   const mobileOpen = openForPath === pathname;
 
   const toggleDrawer = () => {
@@ -35,6 +30,21 @@ export function Navbar() {
   const closeDrawer = () => {
     setOpenForPath(null);
   };
+
+  const handleLogout = async () => {
+    closeDrawer();
+    await logout();
+    if (pathname === "/dashboard") {
+      router.push("/login");
+    }
+  };
+
+  const desktopNavLinks =
+    !loading && user
+      ? [...DESKTOP_LINKS, { href: "/dashboard", label: "Dashboard" }]
+      : DESKTOP_LINKS;
+
+  const mobileNavLinks = [{ href: "/", label: "Home" }, ...desktopNavLinks];
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#040406]/85 backdrop-blur-md">
@@ -58,13 +68,13 @@ export function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
-          {DESKTOP_LINKS.map((link) => {
+          {desktopNavLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative inline-flex h-9 items-center px-3.5 text-sm font-medium transition-colors ${
+                className={`relative inline-flex h-9 items-center px-3 text-sm font-medium transition-colors ${
                   isActive ? "text-white" : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -72,7 +82,7 @@ export function Navbar() {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-3.5 -bottom-[15px] h-[2px] rounded-full bg-[#F7931A]"
+                    className="absolute inset-x-3 -bottom-[15px] h-[2px] rounded-full bg-[#F7931A]"
                   />
                 )}
               </Link>
@@ -97,15 +107,15 @@ export function Navbar() {
           <div className="hidden items-center gap-2 md:flex">
             {!loading && user ? (
               <>
-                <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs">
-                  <span className="font-medium text-zinc-100">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex h-9 max-w-[140px] items-center rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-zinc-100 transition-colors hover:border-white/20"
+                >
+                  <span className="truncate">
                     {user.fullName || user.email}
                   </span>
-                  <span className="font-mono text-xs text-[#F7931A]">
-                    {user.role}
-                  </span>
-                </div>
-                <Button variant="secondary" size="sm" onClick={logout}>
+                </Link>
+                <Button variant="secondary" size="sm" onClick={handleLogout}>
                   Logout
                 </Button>
               </>
@@ -163,7 +173,7 @@ export function Navbar() {
           >
             <div className="px-4 py-4">
               <div className="flex flex-col gap-1">
-                {MOBILE_LINKS.map((link) => {
+                {mobileNavLinks.map((link) => {
                   const isActive = pathname === link.href;
                   return (
                     <Link
@@ -200,10 +210,7 @@ export function Navbar() {
                       variant="secondary"
                       size="md"
                       className="w-full"
-                      onClick={() => {
-                        closeDrawer();
-                        logout();
-                      }}
+                      onClick={handleLogout}
                     >
                       Logout
                     </Button>

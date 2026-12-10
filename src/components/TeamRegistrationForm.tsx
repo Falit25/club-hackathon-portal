@@ -1,9 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
+import { SupabaseStatusBanner } from "@/components/SupabaseStatusBanner";
 import {
   Button,
+  buttonVariants,
   INPUT_CLASSES,
   INPUT_ERROR_CLASSES,
 } from "@/components/ui/Button";
@@ -24,6 +28,15 @@ interface FormErrors {
   leaderEmail?: string;
   teamSize?: string;
   problemTrack?: string;
+  memberEmails?: string;
+}
+
+interface RegistrationSuccessState {
+  teamName: string;
+  leaderEmail: string;
+  needsPasswordSetup: boolean;
+  localOnly?: boolean;
+  warnings?: string[];
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,15 +45,38 @@ export function TeamRegistrationForm({
   onRegisterTeam,
   initialTrack,
 }: TeamRegistrationFormProps) {
+  const { user, refreshSession } = useAuth();
+
   const [teamName, setTeamName] = useState("");
-  const [leaderName, setLeaderName] = useState("");
-  const [leaderEmail, setLeaderEmail] = useState("");
+  const [editedLeaderName, setEditedLeaderName] = useState<string | null>(null);
+  const [editedLeaderEmail, setEditedLeaderEmail] = useState<string | null>(
+    null
+  );
   const [teamSize, setTeamSize] = useState("2");
   const [problemTrack, setProblemTrack] = useState<ProblemTrack>(
     initialTrack ?? PROBLEM_TRACKS[0]
   );
+  const [memberEmails, setMemberEmails] = useState<string[]>(["", "", ""]);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [successInfo, setSuccessInfo] =
+    useState<RegistrationSuccessState | null>(null);
+
+  const soloPrefillName =
+    user && user.teamId === null ? user.fullName ?? "" : "";
+  const soloPrefillEmail =
+    user && user.teamId === null ? user.email ?? "" : "";
+
+  const leaderName = editedLeaderName ?? soloPrefillName;
+  const leaderEmail = editedLeaderEmail ?? soloPrefillEmail;
+
+  const parsedSize = Number(teamSize);
+  const validSizeCount =
+    Number.isInteger(parsedSize) && parsedSize >= 2 && parsedSize <= 4
+      ? parsedSize
+      : 2;
+  const maxOptionalMembers = validSizeCount - 1;
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -53,13 +89,13 @@ export function TeamRegistrationForm({
       nextErrors.leaderName = "Leader name is required.";
     }
 
-    if (!leaderEmail.trim()) {
+    const trimmedEmail = leaderEmail.trim().toLowerCase();
+    if (!trimmedEmail) {
       nextErrors.leaderEmail = "Leader email is required.";
-    } else if (!EMAIL_REGEX.test(leaderEmail.trim())) {
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
       nextErrors.leaderEmail = "Please enter a valid email address.";
     }
 
-    const parsedSize = Number(teamSize);
     if (!teamSize.trim() || Number.isNaN(parsedSize)) {
       nextErrors.teamSize = "Team size is required.";
     } else if (
@@ -74,12 +110,30 @@ export function TeamRegistrationForm({
       nextErrors.problemTrack = "Please select a problem track.";
     }
 
+    const activeMembers = memberEmails
+      .slice(0, maxOptionalMembers)
+      .map((m) => m.trim().toLowerCase())
+      .filter((m) => m.length > 0);
+
+    for (const memberEmail of activeMembers) {
+      if (!EMAIL_REGEX.test(memberEmail)) {
+        nextErrors.memberEmails = `Invalid teammate email: ${memberEmail}`;
+        break;
+      }
+      if (memberEmail === trimmedEmail) {
+        nextErrors.memberEmails =
+          "Teammate emails should not duplicate the team leader email.";
+        break;
+      }
+    }
+
     return nextErrors;
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSuccessMessage(null);
+    setSuccessInfo(null);
+    setSubmitError(null);
 
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -87,25 +141,94 @@ export function TeamRegistrationForm({
       return;
     }
 
-    const newTeam: TeamRegistration = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      teamName: teamName.trim(),
-      leaderName: leaderName.trim(),
-      leaderEmail: leaderEmail.trim(),
-      teamSize: Number(teamSize),
-      problemTrack,
-      registeredAt: new Date().toISOString(),
-    };
+    const cleanedLeaderEmail = leaderEmail.trim().toLowerCase();
+    const cleanedMemberEmails = Array.from(
+      new Set(
+        memberEmails
+          .slice(0, maxOptionalMembers)
+          .map((m) => m.trim().toLowerCase())
+          .filter((m) => m.length > 0 && m !== cleanedLeaderEmail)
+      )
+    );
 
-    onRegisterTeam(newTeam);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/teams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          teamName: teamName.trim(),
+          leaderName: leaderName.trim(),
+          leaderEmail: cleanedLeaderEmail,
+          teamSize: Number(teamSize),
+          problemTrack,
+          memberEmails: cleanedMemberEmails,
+        }),
+      });
 
-    setTeamName("");
-    setLeaderName("");
-    setLeaderEmail("");
-    setTeamSize("2");
-    setProblemTrack(PROBLEM_TRACKS[0]);
-    setErrors({});
-    setSuccessMessage(`Team "${newTeam.teamName}" registered.`);
+      const data = await res.json();
+
+      if (res.status === 503 && data.supabaseMissing) {
+        // Offline / localStorage fallback mode when Supabase env vars are absent
+        const localTeam: TeamRegistration = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          teamName: teamName.trim(),
+          leaderName: leaderName.trim(),
+          leaderEmail: cleanedLeaderEmail,
+          teamSize: Number(teamSize),
+          problemTrack,
+          registeredAt: new Date().toISOString(),
+        };
+        onRegisterTeam(localTeam);
+        setTeamName("");
+        setEditedLeaderName("");
+        setEditedLeaderEmail("");
+        setTeamSize("2");
+        setProblemTrack(initialTrack ?? PROBLEM_TRACKS[0]);
+        setMemberEmails(["", "", ""]);
+        setErrors({});
+        setSuccessInfo({
+          teamName: localTeam.teamName,
+          leaderEmail: localTeam.leaderEmail,
+          needsPasswordSetup: true,
+          localOnly: true,
+        });
+        return;
+      }
+
+      if (!res.ok) {
+        if (data.fieldErrors && typeof data.fieldErrors === "object") {
+          setErrors(data.fieldErrors);
+        }
+        setSubmitError(data.error || "Failed to register team.");
+        return;
+      }
+
+      const savedTeam = data.team as TeamRegistration;
+      onRegisterTeam(savedTeam);
+
+      if (user) {
+        await refreshSession();
+      }
+
+      setTeamName("");
+      setEditedLeaderName("");
+      setEditedLeaderEmail("");
+      setTeamSize("2");
+      setProblemTrack(initialTrack ?? PROBLEM_TRACKS[0]);
+      setMemberEmails(["", "", ""]);
+      setErrors({});
+      setSuccessInfo({
+        teamName: savedTeam.teamName,
+        leaderEmail: savedTeam.leaderEmail,
+        needsPasswordSetup: Boolean(data.leaderNeedsPasswordSetup) || !user,
+        warnings: Array.isArray(data.warnings) ? data.warnings : [],
+      });
+    } catch {
+      setSubmitError("Network error while submitting registration.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -135,6 +258,17 @@ export function TeamRegistrationForm({
         noValidate
         className="rounded-xl border border-white/[0.08] bg-[#0B0B0F]/75 p-5 backdrop-blur-md sm:p-8"
       >
+        <SupabaseStatusBanner />
+
+        {submitError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 sm:text-sm"
+          >
+            {submitError}
+          </div>
+        )}
+
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label
@@ -177,7 +311,7 @@ export function TeamRegistrationForm({
               type="text"
               value={leaderName}
               onChange={(e) => {
-                setLeaderName(e.target.value);
+                setEditedLeaderName(e.target.value);
                 if (errors.leaderName) {
                   setErrors((prev) => ({ ...prev, leaderName: undefined }));
                 }
@@ -207,7 +341,7 @@ export function TeamRegistrationForm({
               type="email"
               value={leaderEmail}
               onChange={(e) => {
-                setLeaderEmail(e.target.value);
+                setEditedLeaderEmail(e.target.value);
                 if (errors.leaderEmail) {
                   setErrors((prev) => ({ ...prev, leaderEmail: undefined }));
                 }
@@ -240,8 +374,12 @@ export function TeamRegistrationForm({
               value={teamSize}
               onChange={(e) => {
                 setTeamSize(e.target.value);
-                if (errors.teamSize) {
-                  setErrors((prev) => ({ ...prev, teamSize: undefined }));
+                if (errors.teamSize || errors.memberEmails) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    teamSize: undefined,
+                    memberEmails: undefined,
+                  }));
                 }
               }}
               className={errors.teamSize ? INPUT_ERROR_CLASSES : INPUT_CLASSES}
@@ -284,25 +422,108 @@ export function TeamRegistrationForm({
               </p>
             )}
           </div>
+
+          {/* Optional Teammate Emails */}
+          <div className="space-y-3 border-t border-white/[0.08] pt-5 sm:col-span-2">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-medium text-zinc-200">
+                Teammate Emails (Optional — lets them log in directly)
+              </span>
+              <span className="text-xs text-zinc-500">
+                Up to {maxOptionalMembers} teammate{maxOptionalMembers > 1 ? "s" : ""}
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: maxOptionalMembers }).map((_, idx) => (
+                <input
+                  key={idx}
+                  type="email"
+                  aria-label={`Teammate ${idx + 1} email`}
+                  value={memberEmails[idx] ?? ""}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setMemberEmails((prev) => {
+                      const copy = [...prev];
+                      copy[idx] = nextVal;
+                      return copy;
+                    });
+                    if (errors.memberEmails) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        memberEmails: undefined,
+                      }));
+                    }
+                  }}
+                  placeholder={`member${idx + 1}@vitbhopal.ac.in`}
+                  className={
+                    errors.memberEmails ? INPUT_ERROR_CLASSES : INPUT_CLASSES
+                  }
+                />
+              ))}
+            </div>
+            {errors.memberEmails && (
+              <p role="alert" className="text-xs text-rose-400 sm:text-sm">
+                {errors.memberEmails}
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            className="w-full sm:w-auto"
-          >
-            Register Team
-          </Button>
-
-          {successMessage && (
-            <p
-              role="status"
-              className="rounded-lg border border-[#F7931A]/30 bg-[#F7931A]/10 px-4 py-2 text-sm font-medium text-[#FF9F1C]"
+        <div className="mt-6 flex flex-col gap-4">
+          <div>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={submitting}
+              className="w-full sm:w-auto"
             >
-              {successMessage}
-            </p>
+              {submitting ? "Registering Team..." : "Register Team"}
+            </Button>
+          </div>
+
+          {successInfo && (
+            <div
+              role="status"
+              className="flex flex-col gap-3 rounded-xl border border-[#F7931A]/30 bg-[#F7931A]/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-[#FF9F1C]">
+                  {successInfo.localOnly
+                    ? `Team "${successInfo.teamName}" registered locally.`
+                    : successInfo.needsPasswordSetup
+                      ? `Team "${successInfo.teamName}" registered! Set up your password to access your Team Dashboard.`
+                      : `Team "${successInfo.teamName}" registered!`}
+                </p>
+                {successInfo.warnings && successInfo.warnings.length > 0 && (
+                  <p className="text-xs text-zinc-300">
+                    {successInfo.warnings.join(" ")}
+                  </p>
+                )}
+              </div>
+
+              {!successInfo.localOnly && (
+                <Link
+                  href={
+                    successInfo.needsPasswordSetup
+                      ? `/login?email=${encodeURIComponent(
+                          successInfo.leaderEmail
+                        )}`
+                      : "/dashboard"
+                  }
+                  className={buttonVariants({
+                    variant: "primary",
+                    size: "sm",
+                    className: "w-full shrink-0 sm:w-auto",
+                  })}
+                >
+                  {successInfo.needsPasswordSetup
+                    ? "Set Password & Open Dashboard →"
+                    : "Open Team Dashboard →"}
+                </Link>
+              )}
+            </div>
           )}
         </div>
       </form>

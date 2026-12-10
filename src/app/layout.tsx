@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { AuthProvider } from "@/components/AuthProvider";
+import { AuthProvider } from "@/context/AuthContext";
 import { SpaceSceneWrapper } from "@/components/SpaceSceneWrapper";
 import { Navbar } from "@/components/Navbar";
-import { MemberDashboardBanner } from "@/components/MemberDashboardBanner";
 
 export const metadata: Metadata = {
   title: "Blockchain Club Hackathon 2026",
@@ -35,7 +34,6 @@ export default function RootLayout({
           </div>
 
           <Navbar />
-          <MemberDashboardBanner />
 
           <main className="relative z-10 flex flex-1 flex-col">
             {children}
@@ -112,6 +110,14 @@ export default function RootLayout({
                       className="inline-block py-0.5 transition-colors hover:text-white"
                     >
                       Sign Up
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/admin"
+                      className="inline-block py-0.5 transition-colors hover:text-white"
+                    >
+                      Admin Console
                     </Link>
                   </li>
                 </ul>

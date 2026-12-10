@@ -5,7 +5,7 @@ import {
   supabaseDbErrorResponse,
   supabaseNotConfiguredResponse,
 } from "@/lib/supabaseAdmin";
-import { fetchUserSessionData, setSessionCookie } from "@/lib/authSession";
+import { fetchUserSessionData, setSessionCookie } from "@/lib/session";
 
 export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
@@ -17,7 +17,10 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as { email?: string; password?: string };
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
   const email = body.email?.trim().toLowerCase() ?? "";
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
 
   if (!user) {
     return NextResponse.json(
-      { error: "No account found with this email. Please sign up first." },
+      { error: "No account found with this email." },
       { status: 404 }
     );
   }

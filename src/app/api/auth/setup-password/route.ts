@@ -5,7 +5,7 @@ import {
   supabaseDbErrorResponse,
   supabaseNotConfiguredResponse,
 } from "@/lib/supabaseAdmin";
-import { fetchUserSessionData, setSessionCookie } from "@/lib/authSession";
+import { fetchUserSessionData, setSessionCookie } from "@/lib/session";
 
 export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   let body: {
     email?: string;
     fullName?: string;
+    password?: string;
     newPassword?: string;
     confirmPassword?: string;
   };
@@ -23,30 +24,35 @@ export async function POST(request: Request) {
     body = (await request.json()) as {
       email?: string;
       fullName?: string;
+      password?: string;
       newPassword?: string;
       confirmPassword?: string;
     };
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
   const email = body.email?.trim().toLowerCase() ?? "";
   const fullName = body.fullName?.trim() ?? "";
-  const newPassword = body.newPassword ?? "";
-  const confirmPassword = body.confirmPassword ?? "";
+  const rawPassword = body.password ?? body.newPassword ?? "";
+  const confirmPassword = body.confirmPassword;
 
   if (!email) {
     return NextResponse.json({ error: "Email is required." }, { status: 400 });
   }
-
-  if (newPassword.length < 6) {
+  if (rawPassword.length < 6) {
     return NextResponse.json(
       { error: "Password must be at least 6 characters long." },
       { status: 400 }
     );
   }
-
-  if (newPassword !== confirmPassword) {
+  if (
+    typeof confirmPassword === "string" &&
+    rawPassword !== confirmPassword
+  ) {
     return NextResponse.json(
       { error: "Passwords do not match." },
       { status: 400 }
@@ -62,18 +68,16 @@ export async function POST(request: Request) {
   if (lookupError) {
     return supabaseDbErrorResponse("Failed to look up user", lookupError);
   }
-
   if (!user) {
     return NextResponse.json(
-      { error: "No account found with this email. Please sign up first." },
+      { error: "No account or team registration found for this email." },
       { status: 404 }
     );
   }
-
   if (user.password_set) {
     return NextResponse.json(
-      { error: "Password is already set. Please log in normally." },
-      { status: 409 }
+      { error: "Password is already set. Please log in instead." },
+      { status: 400 }
     );
   }
 
@@ -85,7 +89,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const passwordHash = await bcrypt.hash(rawPassword, 10);
 
   const { error: updateError } = await supabase
     .from("portal_users")

@@ -8,7 +8,9 @@ import {
   fetchUserSessionData,
   SESSION_COOKIE_NAME,
   verifySessionToken,
-} from "@/lib/authSession";
+} from "@/lib/session";
+import { fetchPortalSettings } from "@/lib/portalState";
+import { DEFAULT_PORTAL_SETTINGS } from "@/types/team";
 
 export async function GET() {
   const cookieStore = await cookies();
@@ -19,7 +21,8 @@ export async function GET() {
     return NextResponse.json({
       user: null,
       team: null,
-      teammates: [],
+      roster: [],
+      portalSettings: DEFAULT_PORTAL_SETTINGS,
       supabaseConfigured: status.configured,
       supabaseConfigIssue: status.issue,
     });
@@ -27,10 +30,12 @@ export async function GET() {
 
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
+    const portalSettings = await fetchPortalSettings(supabase);
     return NextResponse.json({
       user: null,
       team: null,
-      teammates: [],
+      roster: [],
+      portalSettings,
       supabaseConfigured: status.configured,
       supabaseConfigIssue: status.issue,
     });
@@ -38,10 +43,12 @@ export async function GET() {
 
   const payload = verifySessionToken(token);
   if (!payload) {
+    const portalSettings = await fetchPortalSettings(supabase);
     return NextResponse.json({
       user: null,
       team: null,
-      teammates: [],
+      roster: [],
+      portalSettings,
       supabaseConfigured: status.configured,
       supabaseConfigIssue: status.issue,
     });

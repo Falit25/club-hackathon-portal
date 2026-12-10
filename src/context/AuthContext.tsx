@@ -8,15 +8,20 @@ import React, {
   useState,
 } from "react";
 import type {
+  PortalRosterMember,
   PortalTeamPublic,
-  PortalTeammate,
   PortalUserPublic,
-} from "@/lib/authSession";
+} from "@/lib/session";
+import {
+  DEFAULT_PORTAL_SETTINGS,
+  type PortalSettings,
+} from "@/types/team";
 
 interface AuthState {
   user: PortalUserPublic | null;
   team: PortalTeamPublic | null;
-  teammates: PortalTeammate[];
+  roster: PortalRosterMember[];
+  portalSettings: PortalSettings;
   loading: boolean;
   supabaseConfigured: boolean;
   supabaseConfigIssue: string | null;
@@ -26,8 +31,11 @@ interface AuthContextValue extends AuthState {
   setSessionData: (data: {
     user: PortalUserPublic | null;
     team: PortalTeamPublic | null;
-    teammates: PortalTeammate[];
+    roster: PortalRosterMember[];
+    portalSettings?: PortalSettings;
   }) => void;
+  setRosterData: (roster: PortalRosterMember[]) => void;
+  setTeamData: (team: PortalTeamPublic | null) => void;
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -38,7 +46,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>({
     user: null,
     team: null,
-    teammates: [],
+    roster: [],
+    portalSettings: DEFAULT_PORTAL_SETTINGS,
     loading: true,
     supabaseConfigured: true,
     supabaseConfigIssue: null,
@@ -57,7 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setState({
         user: meData?.user ?? null,
         team: meData?.team ?? null,
-        teammates: Array.isArray(meData?.teammates) ? meData.teammates : [],
+        roster: Array.isArray(meData?.roster) ? meData.roster : [],
+        portalSettings: meData?.portalSettings ?? DEFAULT_PORTAL_SETTINGS,
         loading: false,
         supabaseConfigured:
           statusData !== null
@@ -89,7 +99,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setState({
         user: meData?.user ?? null,
         team: meData?.team ?? null,
-        teammates: Array.isArray(meData?.teammates) ? meData.teammates : [],
+        roster: Array.isArray(meData?.roster) ? meData.roster : [],
+        portalSettings: meData?.portalSettings ?? DEFAULT_PORTAL_SETTINGS,
         loading: false,
         supabaseConfigured:
           statusData !== null
@@ -109,18 +120,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (data: {
       user: PortalUserPublic | null;
       team: PortalTeamPublic | null;
-      teammates: PortalTeammate[];
+      roster: PortalRosterMember[];
+      portalSettings?: PortalSettings;
     }) => {
       setState((prev) => ({
         ...prev,
         user: data.user,
         team: data.team,
-        teammates: data.teammates,
+        roster: data.roster,
+        portalSettings: data.portalSettings ?? prev.portalSettings,
         loading: false,
       }));
     },
     []
   );
+
+  const setRosterData = useCallback((roster: PortalRosterMember[]) => {
+    setState((prev) => ({ ...prev, roster }));
+  }, []);
+
+  const setTeamData = useCallback((team: PortalTeamPublic | null) => {
+    setState((prev) => ({ ...prev, team }));
+  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -130,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         user: null,
         team: null,
-        teammates: [],
+        roster: [],
       }));
     }
   }, []);
@@ -140,6 +161,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         ...state,
         setSessionData,
+        setRosterData,
+        setTeamData,
         refreshSession,
         logout,
       }}

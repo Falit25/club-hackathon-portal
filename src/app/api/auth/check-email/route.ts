@@ -17,7 +17,10 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as { email?: string };
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
   const email = body.email?.trim().toLowerCase() ?? "";
@@ -30,7 +33,9 @@ export async function POST(request: Request) {
 
   const { data: user, error } = await supabase
     .from("portal_users")
-    .select("id, email, full_name, role, team_id, password_set")
+    .select(
+      "id, email, full_name, role, team_id, password_set, teams(team_name, problem_track)"
+    )
     .eq("email", email)
     .maybeSingle();
 
@@ -39,26 +44,17 @@ export async function POST(request: Request) {
   }
 
   if (!user) {
-    return NextResponse.json(
-      { error: "No account found with this email. Please sign up first." },
-      { status: 404 }
-    );
+    return NextResponse.json({ exists: false });
   }
 
-  let teamName: string | null = null;
-  if (user.team_id) {
-    const { data: team } = await supabase
-      .from("teams")
-      .select("team_name")
-      .eq("id", user.team_id)
-      .maybeSingle();
-    teamName = team?.team_name ?? null;
-  }
+  const joinedTeam = Array.isArray(user.teams) ? user.teams[0] : user.teams;
 
   return NextResponse.json({
     exists: true,
     passwordSet: Boolean(user.password_set),
     fullName: user.full_name,
-    teamName,
+    role: user.role,
+    teamName: joinedTeam?.team_name ?? null,
+    problemTrack: joinedTeam?.problem_track ?? null,
   });
 }
